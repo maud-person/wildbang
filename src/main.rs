@@ -399,7 +399,8 @@ fn window_run(given: &Given) -> Result<(), Mistake> {
 
 /// The window, on a maze of the gallery walked by a weave, reading a file if one is given.
 fn window(given: &Given, read: Option<&str>) -> Result<(), Mistake> {
-    let maze = mazes::place(given.value("--maze").unwrap_or("1")).map_err(Mistake)?;
+    // Unless a maze is said, the Well of Doors: the gallery's first, the open set, is bare sky, and reads as nothing.
+    let maze = mazes::place(given.value("--maze").unwrap_or("19")).map_err(Mistake)?;
     let weaving = mazes::weaving_place(given.defaulted("--weave")).map_err(Mistake)?;
     window::run(maze, weaving, read).map_err(Mistake)
 }

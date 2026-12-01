@@ -46,6 +46,9 @@ TOOLS/preprint/preprint.sh                         # writes PREPRINT.pdf (needs 
 
 Each chapter is told three ways: the history of its mathematics, a log from inside the spaces, and the stack.
 
+`Bangeology---PREPRINT---maud-annotated.pdf` is the alpha preprint as drawn on 1 December 2026, with maud's
+notes on it: the quickest way to see what the book looks like before building anything.
+
 ## The gate, and a baseline for your machine
 
 Every change is held to a recorded baseline: each walk's compiled form and each picture, to the byte

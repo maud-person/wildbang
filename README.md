@@ -3,8 +3,12 @@
 A maze of non-Euclidean rooms you can fly through, and the small compiler stack that draws it. Written by maud
 and Claude in November 2026, for one machine. It is an alpha.
 
+<ins>🎀maud-edit</ins>: **🔥🔥🔥yooo 100% hands-free vibing!!! zero manual code review (((TL;DR no cap)))!!!! absolut banger guarantee!!🔥🔥🔥 83**
+
 **Start here:** [the book, as a PDF, with maud's notes in the margins](Bangeology---PREPRINT---maud-annotated.pdf).
 If GitHub will not show it in the page, use the download button.
+
+<ins>🎀maud-edit</ins>: *Uhhh thats a 'shrunk' version and a bit pixely, dl highres pdf here: [HiGHRESOLUTiON PDF](https://github.com/maud-person/wildbang/blob/17359e09af2ed030f20525bf4f232dd44d5d4048/Bangeology---PREPRINT---maud-annotated.pdf) .. only problem with this is stale keybind note..**
 
 ## Quickstart
 
@@ -12,7 +16,7 @@ If GitHub will not show it in the page, use the download button.
 cargo run --release
 ```
 
-1. A window opens on the book. Press `§` (the key under `Esc`) until the page is gone and you are inside a maze.
+1. A window opens on the book. Press `F1` until the page is gone and you are inside a maze.
 2. Press `>` to change maze.
 3. Fly with `W` `A` `S` `D`; click in the window to look around with the mouse. `Esc` quits.
 
@@ -20,6 +24,12 @@ cargo run --release
 fitted to that rig more tightly than they should be. If it does not build or run for you, that is our fault, not
 yours: ask your coding agent to bang on whatever is too specific to our machine (`src/device/` is where most of it
 lives).
+
+## MOTiVATiON 🍰
+
+🎀TRUST🎀. legit banger of a drop. it like... uhh.. partial evaluation???? it's gigamaxx brainiac genius i swear.
+
+i mean, i can't say i designed it... but i used big compsci words while prompting!! it's prolly genius. like, 50/50 Scheme + Rust, it's gotta be..!! i mean it's kinda hard to explain but the writer representation of symbolic expressions evaluates to a compiled register machine... hello??? WHY DIDNT I THINK OF THAT?!??!? anyways u prolly cant even run it, its so tailored to my lovely lil puter of a rig... so just ask ur clanker to bang on it until it works on ur machine if u *rly wana run it*...
 
 ## Making sense of it
 

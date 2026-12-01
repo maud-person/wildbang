@@ -1,0 +1,131 @@
+; Singularities: where a room is proved to break, found while writing, for the gate and the book to say. A wall's
+; singular points (where its atom and every slope of it are nothing: Cayley's nodes, a cone's tip) are proved by
+; Krawczyk's form of Newton's method, the Newton map enclosed by the representation that holds a number by its slope
+; (Centred, through enclosed), each in a box that holds exactly one; and said exactly where the simplest fraction in
+; that box is one, checked exactly. Where a room's Hamiltonian may break is said by its cover's boxes (danger.bang): a
+; string is a curve, not a point. Everything here is reckoned while writing.
+;
+; A box is (list lows highs), as in danger.bang; a matrix a list of its rows (linear.bang).
+
+(use std geometry cover linear)
+
+; Krawczyk's step is the mean-value form of the Newton map g(x) = x − Y F(x) (newton-map, linear.bang), Y any matrix
+; (the inverse of F's slope near the box's middle, to make g a contraction there): over a box X, with m its middle,
+;     g(m) + g'(X) (X − m) = m − Y F(m) + (I − Y F'(X)) (X − m),
+; which is Krawczyk's K(X). Centred holds every number so already (enclosed runs a function in it), so the step is g
+; enclosed over X: where what it gives lies within X, g maps X into itself and has a fixed point there, F a zero
+; (Brouwer); and where g's slope over X is a contraction (each row's sum of its greatest sizes below one), the point is
+; one (Banach). Nothing of intervals is said here: they are the representation's.
+
+; A number said kept on a grid of 2⁻²⁴, so that Y, which need not be exact, keeps its fractions small.
+(set grain 1/16777216)
+(set on-grid (lambda (x) (exactly (* (floor (/ x grain)) grain))))
+
+; An enclosure's ends as a list; nothing where one is unbounded or it may be no number.
+(set ends (lambda (e)
+  (if (broken? e) nothing (if (nothing? (get e lo)) nothing (if (nothing? (get e hi)) nothing (list (get e lo) (get e hi)))))))
+(set some-nothing? (lambda (xs) (fold (lambda (any x) (if any yes (nothing? x))) no xs)))
+(set biggest (lambda (e) (exactly (max (abs (get e lo)) (abs (get e hi))))))
+
+; Y for F over X: the inverse of the middle of F's slope over X, on the grid; nothing where it has none.
+(set preconditioner (lambda (f X)
+  (let ((slopes (map (lambda (e) (get e slope)) (nth (enclosed f (list X)) 0))))
+    (if (if (some-nothing? slopes) yes (some-nothing? (map ends (flat-once slopes))))
+      nothing
+      (exactly (inverse (map (lambda (row) (map (lambda (e) (on-grid (/ (+ (get e lo) (get e hi)) 2))) row)) slopes)))))))
+
+; Krawczyk's step for F over a box X: (list proved box), the box what g gives over X, met with X; proved where it lies
+; within X and g is a contraction over it; (list no nothing) where the two are apart (X holds no zero of F); nothing
+; where the step cannot be taken.
+(set krawczyk (lambda (f X)
+  (let ((Y (preconditioner f X)))
+    (if (nothing? Y)
+      nothing
+      (let ((g (nth (enclosed (newton-map f Y) (list X)) 0))
+            (K (map ends g)))
+        (if (if (some-nothing? K) yes (some-nothing? (map (lambda (e) (get e slope)) g)))
+          nothing
+          (let ((within (every (map (lambda (k) (if (exactly (above (nth (nth K k) 0) (low-of X k))) (exactly (above (high-of X k) (nth (nth K k) 1))) no)) (range 3))))
+                (contraction (every (map (lambda (e) (exactly (above 1 (fold (lambda (s d) (exactly (+ s (biggest d)))) 0 (get e slope))))) g)))
+                (low (map (lambda (k) (exactly (max (nth (nth K k) 0) (low-of X k)))) (range 3)))
+                (high (map (lambda (k) (exactly (min (nth (nth K k) 1) (high-of X k)))) (range 3))))
+            (if (any (map (lambda (k) (exactly (above (nth low k) (nth high k)))) (range 3)))
+              (list no nothing)
+              (list (if within contraction no) (list low high))))))))))
+
+; Krawczyk's step taken again and again, the box shrinking: (list proved box), proved where any step was; (list no
+; nothing) where a step found the box to hold no zero; nothing where a step could not be taken.
+(set contractions 12)
+(set contracted (lambda (f X)
+  (iterate contractions
+    (lambda (state)
+      (if (nothing? state) nothing
+        (if (nothing? (nth state 1)) state
+          (let ((stepped (krawczyk f (nth state 1))))
+            (if (nothing? stepped) (if (nth state 0) state nothing)
+              (if (nothing? (nth stepped 1)) (list no nothing)
+                (list (if (nth state 0) yes (nth stepped 0)) (nth stepped 1))))))))
+    (list no X))))
+
+; Newton finds, Krawczyk proves. From the middle of a box, a few of Newton's steps for F, x − Y F(x), Y the inverse of
+; F's slope about x, each point kept on the grid: where they settle, a box small about it, not on the grid the cover
+; halves on (where a point on a corner of every box can be proved in none), for Krawczyk's step to prove. Nothing where
+; a step cannot be taken; and a box only where the steps stay within the box they began in.
+(set newton-steps 8)
+(set nearby (lambda (f X)
+  (let ((start (map (lambda (k) (exactly (/ (+ (low-of X k) (high-of X k)) 2))) (range 3)))
+        (settled (iterate newton-steps
+                   (lambda (x)
+                     (if (nothing? x) nothing
+                       (let ((Y (preconditioner f (list x x))))
+                         (if (nothing? Y) nothing (map on-grid (exactly ((newton-map f Y) x)))))))
+                   start))
+        (r (exactly (/ (- (high-of X 0) (low-of X 0)) 16))))
+    (if (nothing? settled) nothing
+      (if (every (map (lambda (k) (if (exactly (above (low-of X k) (nth settled k))) no (exactly (above (high-of X k) (nth settled k))))) (range 3)))
+        (list (map (lambda (k) (exactly (- (nth settled k) r))) (range 3)) (map (lambda (k) (exactly (+ (nth settled k) r))) (range 3)))
+        nothing)))))
+
+; [domain] The simplest fraction in [lo, hi]: of the least bottom up to 64, where one is; nothing where none is. A
+; singular point that is such a fraction is said exactly, checked so; the general way, the proved box, stands without.
+(set simplest (lambda (lo hi)
+  (fold (lambda (found q)
+          (if (nothing? found)
+            (let ((p (exactly (ceiling (* lo q)))))
+              (if (exactly (above (/ p q) hi)) nothing (exactly (/ p q))))
+            found))
+        nothing (map (lambda (k) (exactly (+ k 1))) (range 64)))))
+
+; A wall's singular points: each box of its pinches' cover, those that touch held as one, contracted for where its slope is
+; nothing. Proved, and the simplest point in the box a point of the wall with every slope nothing, checked exactly:
+; said exactly. Proved, and the wall may be in the box: said as the box. Proved, and the wall is not in the box (a
+; ball's middle): no singular point. Not proved: said as the box it was sought in.
+(set wall-slope (lambda (atom) (lambda (x) (lowered (slope atom x)))))
+(set singular-points-of (lambda (room atom box depth)
+  (let ((sought (huddled (cover (facing-at atom) pinched? (in-room room) box depth))))
+    (filter (lambda (found) (if (nothing? found) no yes))
+      (map (lambda (X)
+             (let ((near (nearby (wall-slope atom) X))
+                 (c (contracted (wall-slope atom) (if (nothing? near) X near))))
+               (if (nothing? c)
+                 (record (room room) (atom atom) (proved no) (point nothing) (box X))
+                 (if (nothing? (nth c 1))
+                   nothing
+                   (if (nth c 0)
+                     (let ((K (nth c 1))
+                           (p (map (lambda (k) (simplest (nth (nth K 0) k) (nth (nth K 1) k))) (range 3)))
+                           (exact (if (some-nothing? p) no
+                                    (if (same? (value atom p) 0) (every (map (lambda (s) (same? s 0)) (lowered (slope atom p)))) no)))
+                           (g (nth (nth (enclosed (facing-at atom) (list K)) 0) 0)))
+                       (if exact
+                         (record (room room) (atom atom) (proved yes) (point p) (box K))
+                         (if (if (reaches-down? g) (reaches-up? g) no)
+                           (record (room room) (atom atom) (proved yes) (point nothing) (box K))
+                           nothing)))
+                     (record (room room) (atom atom) (proved no) (point nothing) (box X)))))))
+           sought)))))
+
+; A room's walls' singular points, sought in a box to a depth: each of its atoms past a plane's.
+(set wall-points (lambda (room box depth)
+  (flat-once (map (lambda (atom) (if (exactly (above (degree-of atom) 1)) (singular-points-of room atom box depth) (list)))
+                  (nth rooms room)))))

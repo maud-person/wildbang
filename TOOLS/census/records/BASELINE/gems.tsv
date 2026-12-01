@@ -1,0 +1,15 @@
+standing	chip	searched	of	gain	best	ns	default ns	searches	last	walk
+current	3080	28	28	1.00	branch=1,tiles=1,rooms=0	0.6	0.6	1	2026-11-26: 28 points, 8 s	a ball in a 3-torus by leap
+current	5800	1440	1440	1.16	groups=1,batch=64,skip=8,tiles=1,inplace=1,rooms=1	8.2	9.5	1	2026-11-26: 1440 points, 11 s	a ball in a 3-torus by leap
+current	3080	28	28	1.00	branch=8,tiles=0,rooms=1	0.8	0.8	1	2026-11-26: 28 points, 9 s	a ball under a floor, through a cone's patch of it by chord
+current	5800	1440	1440	1.06	groups=1,batch=256,skip=8,tiles=1,inplace=1,rooms=0	9.0	9.5	1	2026-11-26: 1440 points, 21 s	a ball under a floor, through a cone's patch of it by chord
+current	3080	28	28	1.00	branch=8,tiles=0,rooms=0	0.3	0.3	1	2026-11-26: 28 points, 9 s	a crate thrown from one room into the next by leap
+current	5800	1440	1440	1.20	groups=1,batch=128,skip=8,tiles=1,inplace=1,rooms=1	3.0	3.6	1	2026-11-26: 1440 points, 11 s	a crate thrown from one room into the next by leap
+current	3080	28	28	1.25	branch=32,tiles=0,rooms=1	0.4	0.5	1	2026-11-26: 28 points, 9 s	a crate thrown round a ring by leap
+current	5800	1440	1440	1.09	groups=1,batch=128,skip=8,tiles=1,inplace=2,rooms=1	4.5	4.9	1	2026-11-26: 1440 points, 14 s	a crate thrown round a ring by leap
+current	3080	28	28	1.00	branch=16,tiles=0,rooms=0	0.1	0.1	1	2026-11-26: 28 points, 7 s	inside a cube by leap
+current	5800	1440	1440	1.43	groups=1,batch=512,skip=128,tiles=1,inplace=1,rooms=1	0.7	1.0	1	2026-11-26: 1440 points, 4 s	inside a cube by leap
+current	3080	28	28	1.12	branch=8,tiles=1,rooms=0	4.2	4.7	1	2026-11-26: 28 points, 9 s	the Well beside a plain room by leap
+current	5800	1440	1440	1.11	groups=1,batch=64,skip=32,tiles=1,inplace=1,rooms=0	26.5	29.4	1	2026-11-26: 1440 points, 27 s	the Well beside a plain room by leap
+current	3080	28	28	1.00	branch=8,tiles=0,rooms=1	11.4	11.4	1	2026-11-26: 28 points, 9 s	the Well of Doors by leap
+current	5800	1440	1440	1.05	groups=1,batch=64,skip=16,tiles=1,inplace=1,rooms=1	95.8	100.9	1	2026-11-26: 1440 points, 86 s	the Well of Doors by leap

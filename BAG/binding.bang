@@ -1,0 +1,37 @@
+; The tools that bind the book: what a page says to draw a picture in ink. A page has them by
+; % bang: use binding.
+;
+; A picture is a record the page draws, a field or a walk, and (size (list width height)) its size in ems of the
+; text, as LaTeX sizes a figure; with none, it is as wide as the abstract and three quarters as high. A field: (ink
+; field) a function of a point of the plane, (x y), to a brightness; (area area) the part of the plane it covers, at
+; least. The page lowers the field once to an arrow and runs it over the grid on the 5800, the plane seen straight
+; on, each pixel at its own point, as a schematic is drawn: nothing fans out as a camera's rays do. It inks the
+; darkest quarter of its dots, black on the paper, the rest left bare; a field of two values (a set) is inked where
+; it is darker, exactly. Dots are square: the picture covers the area, widened to its own shape. It is drawn at the
+; reader's finest resolution (read::DOTS, 160 dots an em) and shrunk to the size it is shown at.
+
+(use std)
+
+; The part of the plane a picture covers: x from x0 to x1, y from y0 up to y1.
+(set over (lambda (x0 x1 y0 y1) (record (x (list x0 x1)) (y (list y0 y1)))))
+
+; A field of brightness over an area, as a picture; and a picture sized otherwise, in ems.
+(set ink (lambda (field area) (record (ink field) (area area))))
+(set sized (lambda (width height picture) (merge picture (record (size (list width height))))))
+
+; A set of the plane, (x y) to a truth, as a field: dark inside, bright outside.
+(set dark (lambda (inside?) (lambda (x y) (choose (inside? x y) 0 1))))
+(set ink-set (lambda (inside? area) (ink (dark inside?) area)))
+
+; Sets of the plane made of others: a set of space cut by the plane z = height; two sets joined, and met.
+(set slice-at-z (lambda (inside? height) (lambda (x y) (inside? x y height))))
+(set either (lambda (a b) (lambda (x y) (or (a x y) (b x y)))))
+(set both (lambda (a b) (lambda (x y) (and (a x y) (b x y)))))
+
+; The axes, as a set: the points within half a thickness of x = 0 or of y = 0; and a set drawn with them.
+(set axes (lambda (thick) (lambda (x y) (or (above (/ thick 2) (abs x)) (above (/ thick 2) (abs y))))))
+(set with-axes (lambda (inside? thick) (either inside? (axes thick))))
+
+; A walk: the gallery's maze at its place, walked by the weaving at its place (wildbang --maze list), seen by the
+; maze's own eye in perspective, as the window shows it; its colours' brightness inked.
+(set ink-walk (lambda (maze weaving) (record (walk (list maze weaving)))))

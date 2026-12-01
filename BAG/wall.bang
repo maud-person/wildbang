@@ -1,0 +1,24 @@
+; The plain look of a wall: an arrow from a point on a wall, and the room it is in, to a colour.
+;
+;     x y z    where on the wall
+;     room     which room it is in, from 0
+;
+; Each room is its own colour. Lines a half apart cross every coordinate, a quarter off the whole numbers and the
+; halves, so that a wall where a coordinate is a whole number or a half is not all line.
+
+(set fract (lambda (v) (- v (floor v))))
+
+; Whether a coordinate is near a line: within a fortieth of one.
+(set near (lambda (v) (above 0.1 (fract (+ (* 2 v) 0.55)))))
+
+(set lined (lambda (x y z) (choose (near x) 0.55 (choose (near y) 0.55 (choose (near z) 0.55 1)))))
+
+; The first room sand, the second sea, the third sage, the rest stone.
+(set red (lambda (room) (choose (above room 2.5) 0.7 (choose (above room 1.5) 0.52 (choose (above room 0.5) 0.36 0.88)))))
+(set green (lambda (room) (choose (above room 2.5) 0.7 (choose (above room 1.5) 0.78 (choose (above room 0.5) 0.6 0.64)))))
+(set blue (lambda (room) (choose (above room 2.5) 0.72 (choose (above room 1.5) 0.5 (choose (above room 0.5) 0.88 0.42)))))
+
+(lambda (x y z room)
+  (* (red room) (lined x y z))
+  (* (green room) (lined x y z))
+  (* (blue room) (lined x y z)))

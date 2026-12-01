@@ -1,0 +1,234 @@
+; The proofs of gluings: that a chart carries one patch onto another, and how it is crossed. A gluing is given as its
+; two patches and its chart, each polynomial held as polynomial.bang holds one, and is proved here whole, exactly,
+; while a maze is read (maze/glue.rs): what it comes to is how it is crossed, or a refusal, its why the reason and the
+; polynomials and points that show it, for the maze's reader to word.
+;
+;   a patch   (record (surface p) (bounds (list p ...)) (centre point) (cone p) (axis (record (from point) (to
+;             point))) (others (list (list p ...) ...))): its surface's polynomial; those of the atoms that bound it
+;             on the surface; its centre, where it is said about one, else nothing; where it is a cone's patch, the
+;             cone's, and the cone's axis; and, of a room said with `or`, the room's alternatives that do not say
+;             its surface, each its atoms' polynomials
+;   a chart   (list p p p): where each coordinate of a point goes
+;
+; An atom seen through a chart, or on a plane, is the atom run at the chart's polynomials, or the plane's: nothing is
+; composed by a rule of its own. A slope is how a polynomial moves, pushed. Everything here is reckoned while writing.
+
+(use std tangent geometry linear doors polynomial cover)
+
+(set unit-ways (list (list 1 0 0) (list 0 1 0) (list 0 0 1)))
+(set same-point? (lambda (a b) (every (zip-with (lambda (i j) (exactly (not (or (above i j) (above j i))))) a b))))
+
+; Where a chart, three polynomials, takes a point said.
+(set carried-by (lambda (chart point) (exactly (map (lambda (to) (value to point)) chart))))
+; A polynomial's slope at a point said: how it moves there along each axis.
+(set slope-at (lambda (p point) (exactly (map (lambda (e) (moves p point e)) unit-ways))))
+
+; A chart's way back. A chart is affine, x ↦ M x + t: M is its slope, the same at every point, and t where it takes
+; the origin. Its way back is x ↦ M⁻¹ (x − t), run everywhere: three polynomials, each its terms. Nothing, where M has
+; no inverse (linear.bang), and the chart squeezes space flat. A maze's reader proves what this gives, there and back
+; (src/chart.rs).
+(set way-back (lambda (chart)
+  (let ((origin (list 0 0 0))
+        (m (map (lambda (to) (slope-at to origin)) chart))
+        (t (carried-by chart origin))
+        (undone (exactly (inverse m))))
+    (if (nothing? undone) nothing (everywhere (lambda (x) (times-vector undone (sub x t))))))))
+
+; The cone from a point aimed at another, of half-angle α said by cos²α, as two polynomials, each its terms: a point
+; is inside it where the first is not above nothing, cos²α |aim|² |x − from|² − ((x − from) · aim)²; and ahead of its
+; point where the second is not, −(x − from) · aim. Run everywhere, as any function of a point is.
+(set cone-of (lambda (from to cos2)
+  (let ((aim (exactly (sub to from))))
+    (everywhere (lambda (x)
+      (let ((out (sub x from)) (along (dot out aim)))
+        (list (- (* (* cos2 (dot aim aim)) (dot out out)) (* along along)) (neg along))))))))
+
+; A polynomial as an atom keeps it: over the size of its leading coefficient, so that a positive multiple of it is
+; the same atom. Refused of a number, which says nothing of a point.
+(set as-atom (lambda (p)
+  (if (nothing? (as-number p))
+    (let ((size (exactly (abs (nth (first (get p terms)) 1)))))
+      (record (terms (map (lambda (term) (list (nth term 0) (exactly (/ (nth term 1) size)))) (get p terms)))))
+    (refused (record (says-nothing (record (of p))))))))
+(set among? (lambda (atom those) (any (map (lambda (other) (same-polynomial? atom other)) those))))
+
+; Where a point of a plane is, said by two of its coordinates: x, y and z, the first that the plane moves along put
+; in for from the other two.
+(set on-plane (lambda (plane)
+  (let ((slopes (slope-at plane (list 0 0 0)))
+        (k (first (filter (lambda (j) (exactly (above (abs (nth slopes j)) 0))) (range 3))))
+        (number (get polynomial constant)) (less (get polynomial -)) (times (get polynomial *))
+        (others (less plane (times (number (nth slopes k)) (nth xyz k))))
+        (solved (times (number (exactly (/ -1 (nth slopes k)))) others)))
+    (map (lambda (j) (if (exactly (not (or (above j k) (above k j)))) solved (nth xyz j))) (range 3)))))
+
+; An atom's greatest value over the moments a maze has. A maze has every moment, and the greatest is over them all
+; (doors.bang, greatest); or it has a lap (given as lap, its length, by the maze's reader: what goes round comes back
+; to itself a lap later, and the moment is taken modulo it, from half a lap before nothing to half a lap after). Then
+; an atom that says t is asked over the lap alone: where its level's moment is within the lap, what it is there; where
+; it is not, it falls away from that moment, so it is greatest at an end of the lap, where its slice is still.
+(set greatest-in-lap (lambda (atom)
+  (if (or (nothing? lap) (still? (get (polynomial-of atom) terms))) (greatest atom)
+    (let ((level (level-of atom)) (half (exactly (/ lap 2))))
+      (if (nothing? level) nothing
+        (if (every (map (lambda (p) (above 0 p)) (get level pivots)))
+          (let ((then (nth (get level point) 3)))
+            (if (exactly (or (above then half) (above (neg half) then)))
+              (let ((early (greatest (at-moment atom (exactly (neg half))))) (late (greatest (at-moment atom half))))
+                (if (or (nothing? early) (nothing? late)) nothing (exactly (max early late))))
+              (value atom (get level point))))
+          nothing))))))
+
+; What some atoms come to on a surface, where it is a plane: each seen on it. One that is a number there holds all
+; over it, or nowhere, and then the patch is empty: refused. One whose greatest value there is not above nothing
+; (doors.bang; over the maze's lap, where it has one) holds all over it too. Both are left out; the rest are kept as atoms, each once. Where the surface is
+; no plane, the atoms as they are.
+(set on-surface (lambda (atoms surface)
+  (if (exactly (is (degree-of surface) 1))
+    (let ((put (on-plane surface)))
+      (fold (lambda (kept atom)
+              (let ((there (seen-at atom put)) (c (as-number there)))
+                (if (nothing? c)
+                  (let ((most (exactly (greatest-in-lap there))))
+                    (if (if (nothing? most) no (exactly (not (above most 0))))
+                      kept
+                      (let ((new (as-atom there))) (if (among? new kept) kept (append kept (list new))))))
+                  (if (exactly (above c 0)) (refused (record (holds-nowhere (record (atom atom) (surface surface))))) kept))))
+            (list) atoms))
+    atoms)))
+
+; How a plain gluing is crossed, found: seen through the chart, the far surface's atom is the near one's (what
+; arrives is turned back in the surface, a fold) or its negative (it goes on, through). Else the chart does not
+; carry the one surface onto the other.
+(set crossing-of (lambda (near far chart)
+  (let ((seen (as-atom (seen-at (get far surface) chart))))
+    (if (same-polynomial? seen (get near surface)) (record (through no))
+      (if (same-polynomial? seen (as-atom (negated (get near surface)))) (record (through yes))
+        (refused (record (not-carried-onto (record (seen seen))))))))))
+
+; That the chart carries the far patch onto the near: on the near surface, what bounds the one and what bounds the
+; other, seen through the chart, are the same atoms.
+(set patches-are-one (lambda (near far chart)
+  (let ((ours (on-surface (get near bounds) (get near surface)))
+        (theirs (on-surface (map (lambda (atom) (as-atom (seen-at atom chart))) (get far bounds)) (get near surface))))
+    (if (and (every (map (lambda (atom) (among? atom theirs)) ours)) (every (map (lambda (atom) (among? atom ours)) theirs)))
+      yes
+      (refused (record (patches-differ (record (ours ours) (theirs theirs)))))))))
+
+; Whether an atom cuts a surface: whether, on it, the atom holds neither all over nor nowhere, and so bounds a patch
+; of it (on-surface keeps it). Of a surface that is no plane, any atom is taken to.
+(set cuts? (lambda (atom surface)
+  (let ((there (on-surface (list atom) surface))) (if (refused? there) no (not (empty? there))))))
+
+; What a gluing's far room is short of: the atoms that bound the near patch on its surface and are not among those
+; that bound the far, seen through the chart. Where there is one the patches differ, and the gluing is refused; unless
+; what cuts the near patch is itself glued. A glued surface is no edge of the space: it is a seam, and what lies past
+; it lies astride this gluing too. So that gluing goes on through this one (src/maze/mod.rs): its surface is the far
+; room's as well, seen through the chart, and it is glued there by the two charts one after the other. Gluings compose
+; where their patches meet, and what they come to is a gluing as any, proved as any.
+(set short-of (lambda (near far chart)
+  (let ((theirs (on-surface (map (lambda (atom) (as-atom (seen-at atom chart))) (get far bounds)) (get near surface))))
+    (if (refused? theirs) (list)
+      (filter (lambda (atom)
+                (if (cuts? atom (get near surface))
+                  (not (among? (first (on-surface (list atom) (get near surface))) theirs))
+                  no))
+              (get near bounds))))))
+
+; A patch's centre: as said; or, of a cone's patch of a plane, the middle of the conic the cone cuts the plane in,
+; found (doors.bang, middle). Where it is both said and found, they are one point. Nothing, where it has none.
+(set centre-of (lambda (patch)
+  (let ((said (get patch centre))
+        (found (if (nothing? (get patch cone)) nothing
+                 (if (exactly (is (degree-of (get patch surface)) 1))
+                   (let ((put (on-plane (get patch surface)))
+                         (of-conic (exactly (middle (seen-at (get patch cone) put)))))
+                     (if (nothing? of-conic) (refused (record (cone-without-middle (record)))) (carried-by put of-conic)))
+                   ; Off a plane no conic is cut whose middle is found: the centre is said, on the cone's axis and
+                   ; ahead of its point.
+                   (if (nothing? said) (refused (record (cone-centre-unsaid (record))))
+                     (let ((from (get (get patch axis) from))
+                           (aim (exactly (sub (get (get patch axis) to) from)))
+                           (out (exactly (sub said from))))
+                       (if (and (same-point? (exactly (cross out aim)) (list 0 0 0)) (exactly (above (dot out aim) 0)))
+                         said
+                         (refused (record (off-the-cones-axis (record (said said) (from from) (to (get (get patch axis) to)))))))))))))
+    (if (nothing? found) said
+      (if (nothing? said) found
+        (if (same-point? found said) found (refused (record (centre-said-apart (record (found found) (said said)))))))))))
+
+; That a patch of a room said with `or` is of the room's edge: no point of it is in an alternative of the room that
+; does not say its surface. Where a point is on the surface, within what bounds the patch, and in some such
+; alternative is a region, said as a room's is (cover.bang); it is covered from its own box, and where no box of the
+; cover is left, no point is: proved. Else refused, with the boxes. Yes at once, of a room that says no `or`.
+(set of-the-edge (lambda (patch)
+  (if (empty? (get patch others)) yes
+    (let ((holds (lambda (atom x) (not (above (value atom x) 0))))
+          (inside (lambda (x)
+            (flag (and (and (holds (get patch surface) x) (not (above 0 (value (get patch surface) x))))
+                       (and (every (map (lambda (atom) (holds atom x)) (get patch bounds)))
+                            (any (map (lambda (together) (every (map (lambda (atom) (holds atom x)) together))) (get patch others))))))))
+          (left (covered inside)))
+      (if (empty? left) yes (refused (record (not-of-the-edge (record (boxes left))))))))))
+
+; A patch as centred about a point: proved to have a gauge there. The centre is on its surface and inside every atom
+; bounding the patch, and each of those, less what it is at the centre, grows as a power of the distance from the
+; centre on the plane touching the surface there, the first or the second: Euler's identity (doors.bang,
+; homogeneity-gap), run everywhere on that plane, is nothing for one of the two. (record (centre point) (atoms (list
+; (record (atom p) (degree k)) ...))).
+(set centred (lambda (patch centre)
+  (let ((surface (get patch surface)))
+    (if (same-point? (list (value surface centre)) (list 0))
+      (let ((touches (in polynomial (lambda (x) (touching surface centre x)) xyz)))
+        (if (nothing? (as-number touches))
+          (let ((put (on-plane (as-atom touches)))
+                (gauged (fold (lambda (done atom)
+                                (if (exactly (above 0 (value atom centre)))
+                                  (let ((gap (lambda (k) (in polynomial (lambda (x) (homogeneity-gap atom centre k x)) put)))
+                                        (plane (gap 1)) (conic (gap 2)))
+                                    (if (empty? (get plane terms)) (append done (list (record (atom atom) (degree 1))))
+                                      (if (empty? (get conic terms)) (append done (list (record (atom atom) (degree 2))))
+                                        (refused (record (no-gauge (record (atom atom) (centre centre) (surface surface) (plane plane) (conic conic))))))))
+                                  (refused (record (not-inside (record (centre centre) (atom atom)))))))
+                              (list) (on-surface (get patch bounds) surface))))
+            (if (refused? gauged) gauged (record (centre centre) (atoms gauged))))
+          (refused (record (no-slope (record (surface surface) (centre centre)))))))
+      (refused (record (not-on-surface (record (centre centre) (surface surface)))))))))
+
+; A gluing of two patches of two shapes, each star-shaped about its centre with a gauge there: the chart lays the plane
+; touching the near surface at its centre on the plane touching the far one at its own, centre on centre, what faces
+; out of the one room facing into the other. The far surface's slope, back through the chart, is how the far atom seen
+; through the chart moves at the near centre; it lies along the near one's, and the other way. It goes through.
+(set stretched (lambda (near far chart near-centre far-centre)
+  (let ((ours (centred near near-centre))
+        (theirs (centred far far-centre))
+        (carried (carried-by chart near-centre))
+        (out (slope-at (get near surface) near-centre))
+        (back (exactly (map (lambda (e) (nth (pushed (lambda (p) (value (get far surface) (map (lambda (to) (value to p)) chart))) near-centre e) 1))
+                            unit-ways)))
+        (along (same-point? (exactly (cross back out)) (list 0 0 0)))
+        (against (exactly (above 0 (dot back out)))))
+    (if (refused? ours) ours
+      (if (refused? theirs) theirs
+        (if (same-point? carried far-centre)
+          (if (and along against)
+            (record (through yes) (centred (list ours theirs)))
+            (refused (record (not-laid (record (near near-centre) (far far-centre))))))
+          (refused (record (centre-not-carried (record (near near-centre) (carried carried) (far far-centre)))))))))))
+
+; A gluing, proved: (record (through yes or no)), and for patches of two shapes (centred (list near far)), each as
+; centred gives it; or a refusal.
+(set glued (lambda (near far chart)
+  (let ((near-centre (centre-of near)) (far-centre (centre-of far))
+        (near-edge (of-the-edge near)) (far-edge (of-the-edge far)))
+    (if (refused? near-edge) near-edge (if (refused? far-edge) far-edge
+    (if (refused? near-centre) near-centre
+      (if (refused? far-centre) far-centre
+        (if (nothing? near-centre)
+          (if (nothing? far-centre)
+            (let ((crossing (crossing-of near far chart)) (one (patches-are-one near far chart)))
+              (if (refused? crossing) crossing (if (refused? one) one crossing)))
+            (refused (record (one-centre (record)))))
+          (if (nothing? far-centre)
+            (refused (record (one-centre (record))))
+            (stretched near far chart near-centre far-centre))))))))))

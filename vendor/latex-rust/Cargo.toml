@@ -1,0 +1,13 @@
+[package]
+name = "latex-rust"
+version = "3.0.3"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "latex-rust 3.0.3, vendored into wildbang and cropped: the parser, the layout and the font's metrics, fonts read by ttf-parser"
+publish = false
+
+[lib]
+doctest = false
+
+[dependencies]
+ttf-parser = "0.25.1"

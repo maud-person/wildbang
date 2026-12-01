@@ -1,0 +1,99 @@
+; Erring, said: how far f32 may be from the truth, a representation made of the one a text is run in. A number is what
+; it is in truth beside how far rounding may have carried what a chip has of it from that,
+; (record (v value) (off bound)). Each operation is itself on the values; and on the bounds, what its operands carry
+; through it, each as the operation moves with that operand (the tangent's rules, tangent.bang, with every part as
+; large as it may be and none let to cancel another, and what is of second order kept), and then one rounding more,
+; of the most the chip may have for the result.
+;
+; A truth is the chip's own comparison beside whether it is firm: whether it must come out so however far off its
+; numbers are, (record (t truth) (firm truth)). A choice by a truth that is not firm may be the other number: it is
+; off by as much as the two differ, on top of what either was off by.
+;
+; It rounds as what it is made of rounds, with no arithmetic of its own, so a functor is had by composing: written,
+; a function run in it (in) is an arrow from a point to its bounds, and that arrow run over a box (enclosed) is how
+; far f32 may be anywhere in the box (off-over). And each rule here, lowered once and run on enclosures, is what Rust
+; knows of f32 before a run (represent/erring.rs): what `--over` shows, and what a narrowed arrow is cut by. So the
+; rules are read from here by name, a number as (record (v value) (off bound)) and a truth as (record (t truth) (firm
+; truth)), and said nowhere else.
+
+(use std)
+
+; f32's unit roundoff, 2⁻²⁴: what is computed is the exact result times 1 + d, with d no larger. And what a result too
+; small to be held in full is moved by: no more than f32's least step, 2⁻¹⁴⁹. No text can say that number, nor f32's
+; greatest: a text keeps powers of two from 2⁻⁹⁹ to 2⁹⁹. So each is said by a part of it that can be, 2⁻⁹⁹, the least a
+; text keeps; the rest is multiplied where it is used, as a run multiplies anything.
+(set roundoff (exactly (fold (lambda (w once) (/ w 2)) 1 (range 24))))
+(set least-said (exactly (fold (lambda (w once) (/ w 2)) 1 (range 99))))
+(set least-step-of-it (exactly (fold (lambda (w once) (/ w 2)) 1 (range 50))))
+
+; The most one rounding moves a result no farther from nothing than most: its roundoff, and f32's least step, 2⁻⁹⁹
+; times 2⁻⁵⁰; nothing, where the result is nothing, which is held exactly. And no bound at all (a quotient by nothing)
+; where the result may lie past f32's greatest number, 2¹²⁸ less 2¹⁰⁴: there the chip has an infinity. 2⁻⁹⁹ of that
+; number is 2²⁹ less 2⁵.
+(set rounding (lambda (most)
+  (choose (above (* most least-said) 536870880) (/ most 0)
+          (+ (* roundoff most) (choose (above most 0) (* least-said least-step-of-it) 0)))))
+
+; A number given, as the f32 nearest it: lowering it is its one rounding.
+(set as-f32 (lambda (x) (record (v x) (off (rounding (abs x))))))
+
+; What an operation makes: its value, and what its operands carried through it, rounded once more.
+(set erred (lambda (v carried) (record (v v) (off (+ carried (rounding (+ (abs v) carried)))))))
+
+; A truth as the chip has it, and whether it is firm: one said, yes or no, is itself, and firm.
+(set truth-of (lambda (truth) (if (record? truth) (get truth t) truth)))
+(set firm-of (lambda (truth) (if (record? truth) (get truth firm) yes)))
+
+(set erring (record
+  ; A number said is lowered, its one rounding; one the function was written among is the chip's own, as it is.
+  (constant (lambda (c) (if (said? c) (as-f32 c) (record (v c) (off 0)))))
+  ; The operands' errors add.
+  (+ (lambda (a b) (erred (+ (get a v) (get b v)) (+ (get a off) (get b off)))))
+  (- (lambda (a b) (erred (- (get a v) (get b v)) (+ (get a off) (get b off)))))
+  ; Leibniz, every part as large as it may be: |a| db + |b| da + da db.
+  (* (lambda (a b)
+    (erred (* (get a v) (get b v))
+           (+ (+ (* (abs (get a v)) (get b off)) (* (abs (get b v)) (get a off))) (* (get a off) (get b off))))))
+  ; (da + |q| db) over what the chip divides by, which is no nearer nothing than |b| − db; where that may be nothing,
+  ; the quotient may be anything, and there is no bound.
+  (/ (lambda (a b)
+    (let ((q (/ (get a v) (get b v)))
+          (nearest (max (- (abs (get b v)) (get b off)) 0)))
+      (erred q (/ (+ (get a off) (* (abs q) (get b off))) nearest)))))
+  ; da / 2√a, of the least the chip may have taken the root of; near nothing, as much as the root of da.
+  (sqrt (lambda (a)
+    (let ((least (- (get a v) (get a off))))
+      (erred (sqrt (get a v))
+             (choose (above least 0) (/ (get a off) (* 2 (sqrt (max least 0)))) (sqrt (get a off)))))))
+  ; A floor is a whole number, and rounds nothing; but it is a step: off across a whole number, it is off by one more
+  ; than every whole number the error spans.
+  (floor (lambda (a)
+    (record (v (floor (get a v))) (off (choose (above (get a off) 0) (+ (floor (get a off)) 1) 0)))))
+  ; As a product and then a sum, rounded once.
+  (fma (lambda (a b c)
+    (erred (fma (get a v) (get b v) (get c v))
+           (+ (+ (+ (* (abs (get a v)) (get b off)) (* (abs (get b v)) (get a off))) (* (get a off) (get b off)))
+              (get c off)))))
+  ; The chip compares what it computed. Firm where the two are farther apart than both may be off, either way.
+  (above (lambda (a b)
+    (let ((apart (- (get a v) (get b v))) (both (+ (get a off) (get b off))))
+      (record (t (above (get a v) (get b v)))
+              (firm (or (above apart both) (not (above (+ apart both) 0))))))))
+  (choose (lambda (when a b)
+    (let ((t (truth-of when)))
+      (record (v (choose t (get a v) (get b v)))
+              (off (choose (firm-of when)
+                           (choose t (get a off) (get b off))
+                           (+ (max (get a off) (get b off)) (abs (- (get a v) (get b v))))))))))
+  ; A truth chosen is firm where the choice is, and the one chosen.
+  (either (lambda (when a b)
+    (let ((t (truth-of when)))
+      (record (t (choose t (truth-of a) (truth-of b)))
+              (firm (and (firm-of when) (choose t (firm-of a) (firm-of b))))))))))
+
+; How far f32 may have what a function gives from the truth, anywhere in each of some boxes (as enclosed takes them):
+; the function run in erring at the point given as the f32 nearest it, and its bounds enclosed over the box, the most
+; each may be; nothing where there is no bound. Reckoned while writing, and nothing written.
+(set off-over (lambda (f boxes)
+  (map (lambda (said) (let ((parts (apart said))) (zip-tree (lambda (broken most) (if broken nothing most)) (get parts broken) (get parts hi))))
+       (enclosed (lambda (x) (get (apart (in erring f (map-tree as-f32 x))) off)) boxes))))

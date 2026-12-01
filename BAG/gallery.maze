@@ -1,0 +1,265 @@
+# The gallery: every maze the window goes through and `--maze` names, in order. A maze is its lines from its
+# `maze` line to the next one's; `#` begins a remark. Each is the maze language (`src/maze/`), as a `.maze` file
+# of one maze is.
+
+maze the open set   # no atom: nothing is ever met, and a ray goes until the fog has it
+room open: everywhere
+eye in open at (0, 0, 0) facing (1, 0, 0)
+
+maze a half-space   # all that is above a floor
+room above: z ≥ 0
+eye in above at (0, 0, 1) facing (4, 1, 0)
+
+maze inside a ball
+room ball: x² + y² + z² ≤ 4
+eye in ball at (0, 0, −1) facing (1, 1/2, 0)
+
+maze inside a cube
+room cube: −1 ≤ x ≤ 1, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1
+eye in cube at (−1/2, −1/4, −1/3) facing (1, 1/2, 1/4)
+
+maze a hyperboloid's throat   # a tube that narrows to a waist and opens again: no chord of it need stay in it
+room throat: x² + y² − z² ≤ 1
+eye in throat at (0, 0, −3) facing (1/4, 0, 0)
+
+maze under a saddle   # rising one way and falling the other
+room under: z ≤ x² − y²
+eye in under at (0, 0, −2) facing (1, 1/2, 0)
+
+maze a ball in a ball   # the room between two spheres: the inner one is seen from outside
+room shell: x² + y² + z² ≤ 9, x² + y² + z² ≥ 1
+eye in shell at (−2, −1/2, −1/2) facing (0, 0, 0)
+
+maze inside a tube
+room tube: x² + y² ≤ 1, −3 ≤ z ≤ 3
+eye in tube at (0, −1/2, −2) facing (0, 1/4, 3)
+
+maze a ball in a 3-torus   # every face of the cube a door to the face across: the ball is seen again and again
+room cube: −1 ≤ x ≤ 1, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1, x² + y² + z² ≥ 1/9
+glue cube x ≤ 1 ~ cube x ≥ −1 by shift (−2, 0, 0)
+glue cube y ≤ 1 ~ cube y ≥ −1 by shift (0, −2, 0)
+glue cube z ≤ 1 ~ cube z ≥ −1 by shift (0, 0, −2)
+eye in cube at (−3/5, −2/5, 9/10) facing (1, 1/2, 0)
+
+maze a ball between mirrors   # two walls each glued to itself: a fold, which is a mirror
+room cube: −1 ≤ x ≤ 1, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1, x² + y² + z² ≥ 1/9
+glue cube x ≤ 1 ~ cube x ≤ 1 by shift (0, 0, 0)
+glue cube x ≥ −1 ~ cube x ≥ −1 by shift (0, 0, 0)
+eye in cube at (−3/5, −2/5, 1/2) facing (1, 1/5, 0)
+
+maze a corridor with a quarter turn   # the wall ahead is the wall behind, turned a quarter round z
+room cube: −1 ≤ x ≤ 1, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1, (x − 1/2)² + (y − 1/2)² + z² ≥ 1/25
+glue cube z ≤ 1 ~ cube z ≥ −1 by map (−y, x, z − 2)
+eye in cube at (0, 0, −9/10) facing (0, 0, 1)
+
+maze two rooms in a ring   # each room's far wall the other's near one
+room sand: −1 ≤ x ≤ 1, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1
+room sea: 2 ≤ x ≤ 4, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1
+glue sand x ≤ 1 ~ sea x ≥ 2 by shift (1, 0, 0)
+glue sea x ≤ 4 ~ sand x ≥ −1 by shift (−5, 0, 0)
+eye in sand at (−1/2, −1/3, 1/4) facing (1, 0, 0)
+
+maze a ball glued to a tube by its end   # a cap of the ball, laid flat, set as far out in the tube's mouth as it was in the cap
+room ball: x² + y² + z² ≤ 4
+room tube: x² + y² ≤ 1, 3 ≤ z ≤ 9
+glue ball x² + y² + z² ≤ 4 within x² + y² ≤ 2, z ≥ 0 about (0, 0, 2) ~ tube z ≥ 3 about (0, 0, 3) by shift (0, 0, 1)
+eye in tube at (1/2, 0, 8) facing (0, 0, 3)
+
+maze a ball under a floor, through a cone's patch of it   # the cone aimed at a point of the floor cuts a patch about a centre the engine finds
+room above: z ≥ 0
+room ball: x² + y² + z² ≤ 4
+glue ball x² + y² + z² ≤ 4 within x² + y² ≤ 2, z ≥ 0 about (0, 0, 2) ~ above z ≥ 0 within cone from (0, 0, 4) to (2, 1, 0) at cos² 9/10 by shift (320/139, 160/139, −2)
+eye in above at (1/2, −1/2, 3) facing (320/139, 160/139, 0)
+
+# Rooms that bend light: each says its Hamiltonian, one of `hamiltonians` (the book, chapter 4) by name and numbers. A ray marches
+# through such a room by short steps of its Hamiltonian; a room that says none is flat, and walked as above.
+
+maze Dirac's monopole, one choice of potential   # light spirals round a magnetic pole; its potential breaks along the string, the half-axis below it
+room cube: −1 ≤ x ≤ 1, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1, x² + y² + z² ≥ 1/400
+hamiltonian cube: dirac 1/4
+eye in cube at (0, −19/20, 3/20) facing (0, 1, 3/20)
+
+maze the monopole in Wu and Yang's two choices   # the same pole, its potential one family of two members, each smooth on its half: no string anywhere
+room cube: −1 ≤ x ≤ 1, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1, x² + y² + z² ≥ 1/400
+hamiltonian cube: wu-yang 1/4
+eye in cube at (0, −19/20, 3/20) facing (0, 1, 3/20)
+
+maze the Well beside a plain room   # a ring along z: the dent in the middle of the Well's room is a lens
+room plain: −1 ≤ x ≤ 1, −1 ≤ y ≤ 1, 2 ≤ z ≤ 4
+room well: −1 ≤ x ≤ 1, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1
+hamiltonian well: bump 3
+glue plain z ≤ 4 ~ well z ≥ −1 by shift (0, 0, −5)
+glue well z ≤ 1 ~ plain z ≥ 2 by shift (0, 0, 1)
+eye in plain at (0, 0, 5/2) facing (0, 0, 4)
+
+maze a body's well, cut down to its support   # flat outside a ball of radius 3, set in its hole; inside, light bends round a throat
+room space: −8 ≤ x ≤ 8, −8 ≤ y ≤ 8, −8 ≤ z ≤ 8, x² + y² + z² ≥ 9
+room well: x² + y² + z² ≤ 9, x² + y² + z² ≥ 9/25
+hamiltonian well: body 1 3
+glue space x² + y² + z² ≥ 9 ~ well x² + y² + z² ≤ 9 within −8 ≤ x ≤ 8, −8 ≤ y ≤ 8, −8 ≤ z ≤ 8 by shift (0, 0, 0)
+eye in space at (0, 0, −6) facing (0, 0, 0)
+
+maze the Well of Doors   # the Well's room its own neighbour across x and across y: a dent seen door after door
+room well: −1 ≤ x ≤ 1, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1
+hamiltonian well: bump 3
+glue well x ≤ 1 ~ well x ≥ −1 by shift (−2, 0, 0)
+glue well y ≤ 1 ~ well y ≥ −1 by shift (0, −2, 0)
+eye in well at (−9/10, 1/10, 1/20) facing (1, 1/10, 1/20)
+
+# A room past quadrics: its wall one cubic, met up the ladder (exact roots of an atom of any degree along a ray).
+
+maze Cayley's cubic room   # a rounded tetrahedron pinched to a point at four nodes, where its wall faces no way; past each, a horn
+room cubic: 4(x² + y² + z²) + 16xyz ≤ 1
+eye in cubic at (1/10, −1/10, −1/10) facing (−1/2, 1/2, 1/2)
+
+# Where the walk's arithmetic runs out: f32s a hair apart, past 2048 from the middle (the weave f32-edge shows it).
+
+maze a floor running out to where f32 does   # the eye a few steps short of 2048, looking out past it
+room above: z ≥ 0
+eye in above at (2040, 0, 1) facing (2064, 0, 0)
+
+maze a peanut   # two balls as one room: a sentence that says `or`, where either holds
+room peanut: (x + 3/4)² + y² + z² ≤ 1 or (x − 3/4)² + y² + z² ≤ 1
+eye in peanut at (−5/4, 0, −1/4) facing (3/4, 1/4, 0)
+
+maze a cube through a peanut's top   # a cap a cone from one ball's middle cuts from its top, a door of a room said with `or`; the cube is in its own space, and the chart is the way between
+room peanut: (x + 3/4)² + y² + z² ≤ 1 or (x − 3/4)² + y² + z² ≤ 1
+room cube: −1 ≤ x ≤ 1, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1
+glue peanut (x − 3/4)² + y² + z² ≤ 1 within cone from (3/4, 0, 0) to (3/4, 0, 1) at cos² 4/5 about (3/4, 0, 1) ~ cube z ≥ −1 about (0, 0, −1) by shift (−3/4, 0, −2)
+eye in peanut at (0, 0, −1/2) facing (3/4, 0, 1)
+
+# A room that says t: a space with time in it (the book, section 4.3). Its hole is one atom, a ball thrown, and the
+# walk is of its slice at a moment (`--moment`; in the window the moment runs, and R throws it again).
+
+maze a ball thrown across a room   # nothing stops it yet: it goes out through the far wall, some four moments on
+room hall: −2 ≤ x ≤ 2, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1, (x + 1/2 − t/2)² + (y − t/6)² + (z + 1/4 − t/12)² ≥ 1/9
+eye in hall at (0, −4/5, 3/5) facing (0, 1, −1/4)
+
+# A gluing that says t. A body is a space as a room is, and its relation to a room is a gluing as a door is: spaces and
+# gluings, flat, nothing within anything. The crate is at rest in itself; the chart that glues it to sand says t,
+# Galileo's, and is proved as every gluing is, for every moment at once. And it is said once: sand's hole cuts the
+# door's patch, and is glued, so it is a seam and no edge of the space; the gluing goes on through the door. Sea has
+# the hole seen through the door's chart, and is glued to the crate by the two charts one after the other, both found
+# where the maze is read, and said back with the rest. The crate's sphere is glued to sand's hole within sand: where
+# sand is, seen through the chart; the rest of the sphere is the crate's edge still, for the next room to be glued to.
+
+maze a crate thrown from one room into the next   # whole at every moment, astride the door or not; nothing stops it yet
+room sand: −1 ≤ x ≤ 1, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1, (x − t/2)² + y² + z² ≥ 1/4
+room sea: 2 ≤ x ≤ 4, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1
+room crate: x² + y² + z² ≤ 1/4, x² + y² + z² ≥ 1/25
+glue sand x ≤ 1 ~ sea x ≥ 2 by shift (1, 0, 0)
+glue sand (x − t/2)² + y² + z² ≥ 1/4 ~ crate x² + y² + z² ≤ 1/4 within sand by map (x − t/2, y, z)
+eye in sand at (−1/2, −3/4, 1/2) facing (1, 0, 0)
+
+# Round a ring. The crate's gluing goes on through the first door, and through the second, and comes back to sand by
+# another chart: the chart it set out by, eight later. Going round is waiting: the maze has a lap, found where it is
+# read, and its moments are taken modulo it, from four before the moment nothing to four after. Of those moments the
+# crate comes to sea twice, from either end, so sea has its hole twice, a lap apart; sand has it once.
+
+maze a crate thrown round a ring   # two rooms, each one's far wall the other's near one; seen again and again, a lap on
+room sand: −1 ≤ x ≤ 1, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1, (x − t/2)² + y² + z² ≥ 1/4
+room sea: 2 ≤ x ≤ 4, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1
+room crate: x² + y² + z² ≤ 1/4, x² + y² + z² ≥ 1/25
+glue sand x ≤ 1 ~ sea x ≥ 2 by shift (1, 0, 0)
+glue sea x ≤ 4 ~ sand x ≥ −1 by shift (−5, 0, 0)
+glue sand (x − t/2)² + y² + z² ≥ 1/4 ~ crate x² + y² + z² ≤ 1/4 within sand by map (x − t/2, y, z)
+eye in sand at (−1/2, −3/4, 1/2) facing (1, 0, 0)
+
+# A space no room is. The topologist's sine curve is connected and not path-connected: its graph wiggles without end
+# toward x = 0, and its closure there is a segment no path from the graph reaches. A room is a semialgebraic set, and
+# wiggles only so often, so the space is said otherwise: one room, the graph's own coordinates, x along the curve and
+# the square across, and light on it by the lengths the graph has (zigzag, the book's chapter 4). Toward x = 0 the
+# curve is endless and the corridor never ends; the slope breaks on the face x = 0, and the cover lights it as danger,
+# at the vanishing point: the limit segment, seen and never reached. The weave zigzag-heights tints a wall by the
+# curve's height, which light does not feel.
+
+maze the topologist's sine curve times a square   # light on the graph of a zigzag of 1/x, times a square: endless toward x = 0
+room graph: 0 ≤ x ≤ 1, 0 ≤ y ≤ 1, 0 ≤ z ≤ 1
+hamiltonian graph: zigzag 1
+eye in graph at (9/10, 1/2, 1/2) facing (0, 1/2, 1/2)
+
+# Nonpositive curvature. Five cubes glued round one edge, each by a quarter turn: 450° about it, more than a turn, so
+# the space is CAT(0) (the book, chapter 5). Behind the edge is a shadow no ray reaches; the ball in the third cube is
+# cut off at it.
+
+maze five cubes round an edge   # four would be flat; five spread light apart, and the third cube's ball is cut at the edge
+room one: 0 ≤ x ≤ 2, 0 ≤ y ≤ 2, −1 ≤ z ≤ 1
+room two: 0 ≤ x ≤ 2, 0 ≤ y ≤ 2, −1 ≤ z ≤ 1
+room three: 0 ≤ x ≤ 2, 0 ≤ y ≤ 2, −1 ≤ z ≤ 1, (x − 1/2)² + (y − 1/2)² + z² ≥ 1/16
+room four: 0 ≤ x ≤ 2, 0 ≤ y ≤ 2, −1 ≤ z ≤ 1
+room five: 0 ≤ x ≤ 2, 0 ≤ y ≤ 2, −1 ≤ z ≤ 1
+glue one y ≥ 0 ~ two x ≥ 0 by map (−y, x, z)
+glue two y ≥ 0 ~ three x ≥ 0 by map (−y, x, z)
+glue three y ≥ 0 ~ four x ≥ 0 by map (−y, x, z)
+glue four y ≥ 0 ~ five x ≥ 0 by map (−y, x, z)
+glue five y ≥ 0 ~ one x ≥ 0 by map (−y, x, z)
+eye in one at (7/4, 7/4, 1/3) facing (0, 0, 0)
+
+# Hyperbolic space in Poincaré's ball of radius 2, cut short of the sphere at infinity, where f32 would run out: a ball
+# of it some 2.6 across. The floor goes through the middle, so it is a plane of the space; three holes alike in size.
+
+maze a ball of hyperbolic space over a plane   # the floor a hyperbolic plane, bulging away; equal holes shrink faster than in a flat room
+room ball: x² + y² + z² ≤ 3, z ≥ 0, (x − 1)² + y² + (z − 1/2)² ≥ 1/25, (x + 1)² + y² + (z − 1/2)² ≥ 1/25, x² + (y − 1)² + (z − 1/2)² ≥ 1/25
+hamiltonian ball: hyperbolic 2
+eye in ball at (0, −1, 1/2) facing (0, 1, 1/2)
+
+# A gluing that fixes a point. The cone over the projective plane is a ball with x and −x one point: its upper half,
+# the floor glued to itself by a half turn. The floor's centre is the apex, the one point its own opposite, and no
+# manifold is about it; the sphere is the base, a wall. Doubled along the base, it has no wall at all, and two apexes.
+
+maze the cone over the projective plane   # what is seen through the floor comes up at the opposite point, darker by weave 2
+room cone: x² + y² + z² ≤ 4, z ≥ 0, (x − 1)² + (y − 1/2)² + (z − 1/2)² ≥ 1/16
+glue cone z ≥ 0 ~ cone z ≥ 0 by map (−x, −y, −z)
+eye in cone at (−1, −1/2, 1) facing (0, 0, 0)
+
+maze the double cone over the projective plane   # two cones glued along their bases, a fold: no wall, each cone's hole seen again and again
+room sand: x² + y² + z² ≤ 4, z ≥ 0, (x − 1)² + (y − 1/2)² + (z − 1/2)² ≥ 1/16
+room sea: x² + y² + z² ≤ 4, z ≥ 0, (x + 1/2)² + (y + 1)² + (z − 1)² ≥ 1/9
+glue sand z ≥ 0 ~ sand z ≥ 0 by map (−x, −y, −z)
+glue sea z ≥ 0 ~ sea z ≥ 0 by map (−x, −y, −z)
+glue sand x² + y² + z² ≤ 4 within z ≥ 0 ~ sea x² + y² + z² ≤ 4 within z ≥ 0 by shift (0, 0, 0)
+eye in sand at (−1, −1/2, 1) facing (0, 0, 0)
+
+# The preprint's spaces, four more (the book, chapter 5). The hyperbolic plane times an interval: flats of two
+# dimensions, none of three. A wind, whose lengths are a norm that is no inner product's: down the channel and up it
+# are two rooms. Three half-spaces along one plane, where light goes on two ways, seen at once by both-ways. And a
+# tree of corridors, forking twice: hyperbolic space seen from far enough off is a tree. At a fork each two ends are
+# glued, so a ray that comes to it from any side goes on two ways.
+
+maze the hyperbolic plane times an interval   # floor and ceiling hyperbolic planes, straight up flat: holes squashed one way only
+room slab: x² + y² ≤ 3, 0 ≤ z ≤ 1, (x − 1)² + y² + (z − 1/2)² ≥ 1/25, (x + 1)² + y² + (z − 1/2)² ≥ 1/25, x² + (y − 1)² + (z − 1/2)² ≥ 1/25
+hamiltonian slab: hyperbolic-plane 2
+eye in slab at (0, −1, 1/2) facing (0, 1, 1/2)
+
+maze a channel of wind   # downstream the channel stretches out; turn round, and light upstream is swept back to the near walls
+room channel: −4 ≤ x ≤ 4, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1, (x − 2)² + y² + z² ≥ 1/9, (x + 2)² + y² + z² ≥ 1/9
+hamiltonian channel: channel 1/3
+eye in channel at (0, −1/2, 1/2) facing (2, 0, 0)
+
+maze three half-spaces along one plane   # by both-ways, past the plane both pages at once: one ball blue, the other yellow
+room one: −2 ≤ x ≤ 2, 0 ≤ y ≤ 3, −1 ≤ z ≤ 1
+room two: −2 ≤ x ≤ 2, 0 ≤ y ≤ 3, −1 ≤ z ≤ 1, (x − 1/2)² + (y − 1)² + z² ≥ 1/9
+room three: −2 ≤ x ≤ 2, 0 ≤ y ≤ 3, −1 ≤ z ≤ 1, (x + 1/2)² + (y − 3/2)² + (z + 1/4)² ≥ 1/9
+glue one y ≥ 0 ~ two y ≥ 0 by map (x, −y, z)
+glue two y ≥ 0 ~ three y ≥ 0 by map (x, −y, z)
+glue three y ≥ 0 ~ one y ≥ 0 by map (x, −y, z)
+eye in one at (0, 5/2, 0) facing (0, 0, 0)
+
+maze a tree of corridors, forking twice   # by both-ways, each fork's two corridors at once, and two of the four leaves
+room trunk: 0 ≤ x ≤ 3, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1
+room left: 0 ≤ x ≤ 3, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1
+room right: 0 ≤ x ≤ 3, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1
+room left-first: 0 ≤ x ≤ 3, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1, (x − 3/2)² + (y − 1/2)² + z² ≥ 1/9
+room left-last: 0 ≤ x ≤ 3, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1, (x − 3/2)² + (y + 1/2)² + z² ≥ 1/9
+room right-first: 0 ≤ x ≤ 3, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1, (x − 3/2)² + y² + (z − 1/2)² ≥ 1/9
+room right-last: 0 ≤ x ≤ 3, −1 ≤ y ≤ 1, −1 ≤ z ≤ 1, (x − 3/2)² + y² + (z + 1/2)² ≥ 1/9
+glue trunk x ≤ 3 ~ left x ≥ 0 by shift (−3, 0, 0)
+glue trunk x ≤ 3 ~ right x ≥ 0 by shift (−3, 0, 0)
+glue left x ≥ 0 ~ right x ≥ 0 by map (−x, y, z)
+glue left x ≤ 3 ~ left-first x ≥ 0 by shift (−3, 0, 0)
+glue left x ≤ 3 ~ left-last x ≥ 0 by shift (−3, 0, 0)
+glue left-first x ≥ 0 ~ left-last x ≥ 0 by map (−x, y, z)
+glue right x ≤ 3 ~ right-first x ≥ 0 by shift (−3, 0, 0)
+glue right x ≤ 3 ~ right-last x ≥ 0 by shift (−3, 0, 0)
+glue right-first x ≥ 0 ~ right-last x ≥ 0 by map (−x, y, z)
+eye in trunk at (1/2, 0, 0) facing (3, 0, 0)

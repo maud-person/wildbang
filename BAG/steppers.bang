@@ -1,0 +1,146 @@
+; Steppers: how far a ray goes in a room before its next step, and which surface it meets there. A stepper is
+; given a room by its place, where the ray is and which way it heads, and gives (list length surface): the surface
+; met by its place, or −1 for none.
+;
+; A stepper asks the room's sentence (geometry.bang), along the ray. The sentence is run (in) in a representation
+; said here, on the room's atoms themselves, each standing for what it is at a point: an atom above nothing is where
+; the ray is outside it, and a room says only that an atom is not, which is the atom's own truth along the ray; `and`
+; is both, `or` either. So a way of stepping is a way of holding a truth, and a room of any sentence is stepped by
+; each: of one alternative, atoms said together, exactly as a fold over its atoms would write it.
+
+(use std geometry erring)
+
+; A step's own arithmetic. How far f32 may put the point a step comes to, at + length heading (along), from where the
+; step says, anywhere within r of the middle each way: along run in erring and enclosed there (erring.bang, off-over),
+; the most of its three, the point it sets out from there, its length up to six r, which no step within is longer
+; than, and its heading a unit; nothing where there is no bound. What the length is itself off by is not in it: where
+; a ray grazes a surface a root's error has no bound, and no hair is proved there.
+(set step-off (lambda (r)
+  (let ((low (exactly (neg r)))
+        (offs (first (off-over (lambda (ray) (along (nth ray 0) (nth ray 1) (nth ray 2)))
+                               (list (list (list (list low low low) 0 (list -1 -1 -1))
+                                           (list (list r r r) (exactly (* 6 r)) (list 1 1 1))))))))
+    (fold (lambda (most off) (if (nothing? most) nothing (if (nothing? off) nothing (exactly (max most off))))) 0 offs))))
+; How far from the middle, each way, a span is enough for a step: the most power of two, short of far, all within
+; which f32 puts a step's point less than the span from where the step says; nothing gone, where it is not at one.
+(set enough-within (lambda (span)
+  (fold (lambda (reach r)
+          (let ((off (step-off r))) (if (if (nothing? off) no (exactly (above span off))) r reach)))
+        0 (iterate 19 (lambda (rs) (append rs (list (exactly (* 2 (nth rs (exactly (- (length rs) 1)))))))) (list 1)))))
+
+; A truth along a ray from at along heading, as what each way of stepping asks of it, where a step's end is ahead,
+; h along (nothing, for a leap):
+;   into     from a point, the nearest surface the ray rises through there, taken into what a step has met so far,
+;            (list length surface): of an atom, as rise finds it; of both, the one's and then the other's; of either,
+;            the ray goes on from a hair past where it left one alternative while another holds there
+;   landing  the same of a chord: an atom is met only where the chord's end is outside it, a surface met and left
+;            again within the chord not seen; and either, only where the chord's end is in neither
+;   passed   the surface a fixed step has passed where it ends, into the one passed so far: an atom's, where the
+;            step's end is outside it
+;   holds    whether it holds at a point, a truth of the run
+; Said of sentences as geometry.bang says them: alternatives, each atoms said together. Any other is refused.
+(set seen-along (lambda (rise at heading ahead h)
+  (let ((nearer (lambda (met length surface) (pick (above (first met) length) (list length surface) met)))
+        (of-atom (lambda (atom)
+          (record
+            (into (lambda (from met) (nearer met (rise atom from heading) atom)))
+            (landing (lambda (met) (nearer met (choose (above (value atom ahead) 0) (rise atom at heading) h) atom)))
+            (passed (lambda (surface) (choose (above (value atom ahead) 0) atom surface)))
+            (holds (lambda (p) (not (above (value atom p) 0)))))))
+        (together (lambda (a b)
+          (record
+            (into (lambda (from met) ((get b into) from ((get a into) from met))))
+            (landing (lambda (met) ((get b landing) ((get a landing) met))))
+            (passed (lambda (surface) ((get b passed) ((get a passed) surface))))
+            (holds (lambda (p) (and ((get a holds) p) ((get b holds) p)))))))
+        (alternatives (lambda (truth) (if (has? truth pieces) (get truth pieces) (list truth))))
+        (either-of (lambda (a b)
+          (let ((pieces (append (alternatives a) (alternatives b)))
+                (holds (lambda (p) (reduce or (map (lambda (each) ((get each holds) p)) pieces))))
+                (own (lambda (each p) ((get each into) p (list far -1))))
+                ; From a point, how far the ray goes before it is in none of those it is in at another, where: as far
+                ; as the one it leaves last; nothing, with no surface, where it is in none there.
+                (held (lambda (p where)
+                  (fold (lambda (best each)
+                          (let ((gone (own each p)))
+                            (pick (and ((get each holds) where) (above (first gone) (first best))) gone best)))
+                        (list 0 -1) pieces)))
+                ; Where rounding has put the point a hair outside them all, the nearest surface of any is where it
+                ; is: a root behind by no more than a hair is at the ray (geometry.bang, rising).
+                (nearest (lambda (p) (fold (lambda (met each) ((get each into) p met)) (list far -1) pieces)))
+                ; A hair on from a point, as far as held goes from there: (list length surface), the length from the
+                ; point itself; nothing gone, where none holds a hair on.
+                (a-hair-on (lambda (from gone)
+                  (let ((on (+ gone hair)) (there (along from on heading)) (next (held there there)))
+                    (list (choose (above (first next) 0) (+ on (first next)) 0) (nth next 1)))))
+                ; Where the ray sets out: as far as those hold that it is in a hair on, each from the point itself.
+                ; Which it is in is asked a hair on, since the point may stand on the room's edge (a ray that has just
+                ; come in through a door does), where rounding puts it a hair in or out. Where it is in none a hair
+                ; on, it is leaving, and the nearest surface of any is where it is.
+                (setting-out (lambda (from)
+                  (let ((gone (held from (along from hair heading))))
+                    (pick (above (first gone) 0) gone (nearest from)))))
+                ; And on, from a hair past where it left, while another holds there: once for each alternative more.
+                (on-through (lambda (from)
+                  (iterate (exactly (- (length pieces) 1))
+                    (lambda (met)
+                      (let ((next (a-hair-on from (first met))))
+                        (pick (above (first next) 0) next met)))
+                    (setting-out from)))))
+            (record
+              (pieces pieces)
+              (into (lambda (from met) (let ((gone (on-through from))) (nearer met (first gone) (nth gone 1)))))
+              (landing (lambda (met)
+                (let ((gone (on-through at)))
+                  (pick (and (not (holds ahead)) (above (first met) (first gone))) gone met))))
+              (passed (lambda (surface)
+                (let ((outside (fold (lambda (passed each) ((get each passed) passed)) -1 pieces)))
+                  (choose (holds ahead) surface outside))))
+              (holds holds))))))
+    (record
+      (constant (lambda (c) c))
+      (above (lambda (atom level) (record (outside atom))))
+      ; Of an atom above nothing, only that it is not; of two truths, both (the second, else no) or either (yes, else
+      ; the second). A sentence that says anything else is refused: none of these ways of stepping holds it.
+      (either (lambda (when then otherwise)
+        (let ((yes? (lambda (truth) (if (record? truth) no truth)))
+              (no? (lambda (truth) (if (record? truth) no (not truth))))
+              (truth? (lambda (truth) (if (record? truth) (not (has? truth outside)) no))))
+          (if (if (record? when) (has? when outside) no)
+            (if (and (no? then) (yes? otherwise)) (of-atom (get when outside)) (refused (record (no-sentence-of-alternatives (record)))))
+            (if (and (truth? when) (and (truth? then) (no? otherwise)))
+              (together when then)
+              (if (and (truth? when) (and (yes? then) (truth? otherwise)))
+                (either-of when otherwise)
+                (refused (record (no-sentence-of-alternatives (record))))))))))))))
+
+; A room's sentence, held along a ray: nothing, where the room says no atom.
+(set asked-along (lambda (rise room at heading ahead h)
+  (let ((truth (in (seen-along rise at heading ahead h) (sentence room) (nth rooms room))))
+    (if (record? truth) truth nothing))))
+
+; To the next surface, at once: the nearest of the points where the ray rises out of each atom of its room, as `rise`
+; finds them. In a flat room a ray goes straight, so one step goes from surface to surface: O(1) for any length.
+(set leaps-by (lambda (rise)
+  (lambda (room at heading)
+    (let ((truth (asked-along rise room at heading nothing nothing)))
+      (if (nothing? truth) (list far -1) ((get truth into) at (list far -1)))))))
+(set leaps (leaps-by rising))
+
+; Steps of one length, h. A surface passed within a step is met where the step ends, past it by as much as h.
+(set fixed-steps (lambda (h)
+  (lambda (room at heading)
+    (let ((ahead (along at h heading))
+          (truth (asked-along rising room at heading ahead h)))
+      (list h (if (nothing? truth) -1 ((get truth passed) -1)))))))
+
+; Steps of one length, h; but where a surface is passed within a step, which is seen by its atom's sign where the
+; step ends, the step is cut short where it meets the surface, solved exactly. A surface met and left again
+; within one step is not seen.
+(set chords-by (lambda (rise)
+  (lambda (h)
+    (lambda (room at heading)
+      (let ((ahead (along at h heading))
+            (truth (asked-along rise room at heading ahead h)))
+        (if (nothing? truth) (list h -1) ((get truth landing) (list h -1))))))))
+(set chords (chords-by rising))

@@ -1,0 +1,55 @@
+; Linear algebra over the language's numbers: a vector a list, a matrix a list of its rows. Run on numbers of the run,
+; these write the arrow's own operations, as any function does; run on numbers said, inside exactly, they reckon
+; while writing.
+
+(use std)
+
+(set column (lambda (m j) (map (lambda (row) (nth row j)) m)))
+(set transpose (lambda (m) (map (lambda (j) (column m j)) (range (length (nth m 0))))))
+
+; A matrix times a vector, and times a matrix.
+(set times-vector (lambda (m v) (map (lambda (row) (dot row v)) m)))
+(set times-matrix (lambda (a b) (let ((columns (transpose b))) (map (lambda (row) (map (lambda (c) (dot row c)) columns)) a))))
+
+; A 3 × 3 matrix's determinant, and its inverse: with rows r0, r1, r2, the inverse's columns are r1 × r2, r2 × r0 and
+; r0 × r1, over the determinant r0 · (r1 × r2). Of numbers said, nothing where the determinant is nothing.
+(set determinant (lambda (m) (dot (nth m 0) (cross (nth m 1) (nth m 2)))))
+(set inverse (lambda (m)
+  (let ((r0 (nth m 0)) (r1 (nth m 1)) (r2 (nth m 2))
+        (det (determinant m)))
+    (if (exactly (above (abs det) 0))
+      (transpose (map (lambda (c) (scale (exactly (/ 1 det)) c)) (list (cross r1 r2) (cross r2 r0) (cross r0 r1))))
+      nothing))))
+
+; m x = v solved by elimination, any n: each row in turn less the rows above it taken away, each by its pivot, the
+; number on the diagonal then; and x had from the last row back. No row is swapped, so the pivots say what kind of
+; matrix m is (Sylvester's: all below nothing where a symmetric m is negative definite). (record solution pivots), or
+; nothing where a pivot is nothing. A sibling of inverse that knows n; reckoned while writing, within exactly.
+(set row-less (lambda (row by c) (map (lambda (k) (- (nth row k) (* c (nth by k)))) (range (length row)))))
+(set eliminated (lambda (m v)
+  (let ((n (length m))
+        (forward (fold (lambda (made k)
+                         (if (nothing? made) nothing
+                           (let ((rows (nth made 0)) (pivot (nth (nth rows k) k)))
+                             (if (above (abs pivot) 0)
+                               (list (map (lambda (r) (if (above r k) (row-less (nth rows r) (nth rows k) (/ (nth (nth rows r) k) pivot)) (nth rows r)))
+                                          (range n))
+                                     (append (nth made 1) (list pivot)))
+                               nothing))))
+                       (list (map (lambda (i) (append (nth m i) (list (nth v i)))) (range n)) (list))
+                       (range n))))
+    (if (nothing? forward) nothing
+      (let ((rows (nth forward 0))
+            (x (fold (lambda (x k)
+                       (let ((row (nth rows k))
+                             (rest (fold (lambda (s c) (if (above c k) (- s (* (nth row c) (nth x c))) s)) (nth row n) (range n))))
+                         (map (lambda (j) (if (is j k) (/ rest (nth row k)) (nth x j))) (range n))))
+                     (map (lambda (j) 0) (range n))
+                     (reverse (range n)))))
+        (record (solution x) (pivots (nth forward 1))))))))
+
+; Newton's map for f, by a matrix Y standing for the inverse of f's slope: x − Y f(x), whose fixed points are f's
+; zeros. Y the inverse at x, one turn of it is Newton's step, and for an f that is affine, exact: its zero at once.
+; Run over a box in the representation that holds a number by its slope (Centred, through enclosed), it is
+; Krawczyk's step (singular.bang). One map; what it gives is the representation's.
+(set newton-map (lambda (f Y) (lambda (x) (sub x (times-vector Y (f x))))))

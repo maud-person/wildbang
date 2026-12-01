@@ -1,0 +1,14 @@
+; The first toy: a few numbers, a few functions, a few calls.
+; Nothing here means anything yet. It is something for the parser to read.
+
+(set width 1920)
+(set height 1080)
+(set half 0.5)
+
+(set square (lambda (x) (* x x)))
+(set mix (lambda (a b t) (+ (* a (- 1 t)) (* b t))))
+(set distance (lambda (x y) (sqrt (+ (square x) (square y)))))
+
+(square 3)
+(mix width height half)
+(distance (mix 0 width half) (mix 0 height half))

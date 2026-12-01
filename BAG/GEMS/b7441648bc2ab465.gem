@@ -1,0 +1,38 @@
+gem        b7441648bc2ab465
+walk       inside a cube by leap = (record (steps leaps) (folds (list walls facing (distance draw haze) warned)) (turns leaps-at-most))
+device     Rtx3080, 16 threads
+machine    NVIDIA GeForce RTX 3080 (Vulkan, 620.70.06)
+knobs      branch [0, 1, 8, 12, 16, 32, 64]; tiles [0, 1]; rooms [0, 1]
+searched   28 of 28 points, from seed 0, each held to the default's bits
+best       branch=16,tiles=0,rooms=0
+ns         0.1 a point; the default branch=8,tiles=0,rooms=0 0.1: 1.03 times as fast
+session    2026-11-26: 28 points, 7 s
+tried
+  branch=8,tiles=0,rooms=0                    0.1 ns
+  branch=0,tiles=0,rooms=0                    0.1 ns
+  branch=1,tiles=0,rooms=0                    0.1 ns
+  branch=12,tiles=0,rooms=0                   0.1 ns
+  branch=16,tiles=0,rooms=0                   0.1 ns
+  branch=32,tiles=0,rooms=0                   0.1 ns
+  branch=64,tiles=0,rooms=0                   0.1 ns
+  branch=8,tiles=1,rooms=0                    0.1 ns
+  branch=8,tiles=0,rooms=1                    0.1 ns
+  branch=0,tiles=1,rooms=0                    0.1 ns
+  branch=16,tiles=1,rooms=0                   0.1 ns
+  branch=0,tiles=0,rooms=1                    0.1 ns
+  branch=16,tiles=0,rooms=1                   0.1 ns
+  branch=0,tiles=1,rooms=1                    0.1 ns
+  branch=16,tiles=1,rooms=1                   0.1 ns
+  branch=64,tiles=1,rooms=0                   0.1 ns
+  branch=64,tiles=0,rooms=1                   0.1 ns
+  branch=8,tiles=1,rooms=1                    0.1 ns
+  branch=64,tiles=1,rooms=1                   0.1 ns
+  branch=1,tiles=1,rooms=0                    0.1 ns
+  branch=32,tiles=1,rooms=0                   0.1 ns
+  branch=1,tiles=0,rooms=1                    0.1 ns
+  branch=32,tiles=0,rooms=1                   0.1 ns
+  branch=1,tiles=1,rooms=1                    0.1 ns
+  branch=32,tiles=1,rooms=1                   0.1 ns
+  branch=12,tiles=1,rooms=0                   0.1 ns
+  branch=12,tiles=0,rooms=1                   0.1 ns
+  branch=12,tiles=1,rooms=1                   0.1 ns

@@ -1,0 +1,9 @@
+check	held	counted	ms
+cargo test	yes	23 tests	32366
+--rules	yes		250
+--edges	yes	22 operations by chip	1750
+the gallery on the 5800	yes	182 of 182 walks bit for bit	294085
+the grinder settles to the walk drawn whole	yes	20 walks by budget measured	20036
+--rules refuses BAG/wrong.bang	yes		201
+look.bang on both chips	yes		208
+--window-check	yes	182 of 182 frames	5854

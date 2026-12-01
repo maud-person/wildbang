@@ -1,0 +1,384 @@
+% The book's references, in BibTeX's own form, so that any LaTeX tool or reference manager reads them. wildbang reads
+% this file where BOOK.bangex.md says \bibliography{BOOK/references}, and lists the works the book cites (src/read/bangex/bib.rs).
+%
+% An entry whose facts were read off the work's own pages, on the shelf under references/, says where (file). One
+% entered from memory says checked = {no}, and is set with a dagger, to be checked against the work itself.
+
+% The target machines: the makers' documents, and those who measured them.
+
+@manual{amd-apm,
+  title        = {AMD64 Architecture Programmer's Manual, Volumes 1--5},
+  organization = {Advanced Micro Devices},
+  number       = {40332},
+  version      = {4.11},
+  month        = {October},
+  year         = {2026},
+  file         = {references/40332_4.11_APM_Vol1-5.pdf},
+}
+
+@manual{amd-epyc-7003,
+  title        = {Software Optimization Guide for AMD EPYC 7003 Processors},
+  organization = {Advanced Micro Devices},
+  number       = {56665},
+  version      = {3.00},
+  month        = {November},
+  year         = {2020},
+  note         = {The Zen 3 core, as the Ryzen 7 5800X's},
+  file         = {references/56665/56665_3.00.pdf},
+}
+
+@manual{amd-19h-latencies,
+  title        = {Family 19h Instruction Latencies},
+  organization = {Advanced Micro Devices},
+  version      = {1.00},
+  year         = {2020},
+  file         = {references/56665/Family_19h_Instruction_Latencies_version_1-00.xlsx},
+  checked      = {no},
+}
+
+@manual{fog-tables,
+  author       = {Agner Fog},
+  title        = {Instruction Tables: Lists of Instruction Latencies, Throughputs and Micro-Operation Breakdowns for Intel, AMD, and VIA CPUs},
+  note         = {The fourth of five optimization manuals; last updated 2025-09-20},
+  year         = {2025},
+  file         = {references/agner/instruction_tables.pdf},
+}
+
+@manual{fog-microarchitecture,
+  author       = {Agner Fog},
+  title        = {The Microarchitecture of Intel, AMD, and VIA CPUs: An Optimization Guide for Assembly Programmers and Compiler Makers},
+  note         = {The third of five optimization manuals; last updated 2026-05-23},
+  year         = {2026},
+  file         = {references/agner/microarchitecture.pdf},
+}
+
+@manual{fog-assembly,
+  author       = {Agner Fog},
+  title        = {Optimizing Subroutines in Assembly Language: An Optimization Guide for x86 Platforms},
+  note         = {The second of five optimization manuals; last updated 2025-12-18},
+  year         = {2025},
+  file         = {references/agner/optimizing_assembly.pdf},
+}
+
+@misc{mitchell-gdc,
+  author       = {Ken Mitchell},
+  title        = {AMD Ryzen Processor Software Optimization},
+  howpublished = {Game Developers Conference (GDC 22), Advanced Micro Devices},
+  month        = {March},
+  year         = {2022},
+  file         = {references/GDC_AMD_Ryzen_Processor_Software_Optimization.pdf},
+}
+
+@manual{nvidia-ampere-tuning,
+  title        = {NVIDIA Ampere GPU Architecture Tuning Guide},
+  organization = {NVIDIA Corporation},
+  version      = {13.4},
+  file         = {references/nvidia/ampere-tuning-guide.md},
+}
+
+@manual{nvidia-best-practices,
+  title        = {CUDA C++ Best Practices Guide},
+  organization = {NVIDIA Corporation},
+  version      = {13.4},
+  file         = {references/nvidia/cuda-c-best-practices-guide.md},
+}
+
+@manual{nvidia-driver-api,
+  title        = {CUDA Driver API Reference Manual},
+  organization = {NVIDIA Corporation},
+  version      = {13.4},
+  month        = {October},
+  year         = {2026},
+  file         = {references/nvidia/CUDA_Driver_API.pdf},
+}
+
+@manual{wgsl,
+  title        = {WebGPU Shading Language},
+  organization = {World Wide Web Consortium (W3C)},
+  url          = {https://www.w3.org/TR/WGSL/},
+  checked      = {no},
+}
+
+@manual{ieee754,
+  title        = {IEEE Standard for Floating-Point Arithmetic},
+  organization = {Institute of Electrical and Electronics Engineers},
+  number       = {IEEE Std 754-2019},
+  year         = {2019},
+  checked      = {no},
+}
+
+% The books the stack is written after.
+
+@book{sicp,
+  author       = {Harold Abelson and Gerald Jay Sussman and Julie Sussman},
+  title        = {Structure and Interpretation of Computer Programs},
+  edition      = {2},
+  publisher    = {MIT Press},
+  year         = {1996},
+  note         = {Kept as an HTML5 and EPUB3 edition of the unofficial Texinfo form of the MIT Press's HTML version},
+  file         = {references/sicp},
+  checked      = {no},
+}
+
+@book{jones-gomard-sestoft,
+  author       = {Neil D. Jones and Carsten K. Gomard and Peter Sestoft},
+  title        = {Partial Evaluation and Automatic Program Generation},
+  publisher    = {Prentice Hall International},
+  year         = {1993},
+  note         = {With chapters by Lars Ole Andersen and Torben Mogensen},
+  file         = {references/books/jones-gomard-sestoft-partial-evaluation-a4.pdf},
+}
+
+@misc{fong-spivak,
+  author       = {Brendan Fong and David I. Spivak},
+  title        = {Seven Sketches in Compositionality: An Invitation to Applied Category Theory},
+  howpublished = {arXiv:1803.05316v3 [math.CT]},
+  month        = {October},
+  year         = {2018},
+  file         = {references/books/seven-sketches-1803.05316.pdf},
+}
+
+@book{riehl,
+  author       = {Emily Riehl},
+  title        = {Category Theory in Context},
+  edition      = {2},
+  note         = {The first edition, Dover Publications, 2016},
+  file         = {references/mauds-bookshelf/emily-category-theory-in-context.pdf},
+}
+
+@book{apollonius,
+  author       = {Apollonius of Perga},
+  title        = {Treatise on Conic Sections},
+  editor       = {T. L. Heath},
+  publisher    = {Cambridge University Press},
+  note         = {Edited in modern notation by T. L. Heath; its year, 1896, not yet read off the work},
+  file         = {references/mauds-bookshelf/treatiseonconics00apolrich.pdf},
+}
+
+% The theory, entered from memory: each to be checked against the work itself.
+
+@phdthesis{lawvere,
+  author       = {F. William Lawvere},
+  title        = {Functorial Semantics of Algebraic Theories},
+  school       = {Columbia University},
+  year         = {1963},
+  checked      = {no},
+}
+
+@inproceedings{cousot,
+  author       = {Patrick Cousot and Radhia Cousot},
+  title        = {Abstract Interpretation: A Unified Lattice Model for Static Analysis of Programs by Construction or Approximation of Fixpoints},
+  booktitle    = {Proceedings of the 4th ACM Symposium on Principles of Programming Languages},
+  pages        = {238--252},
+  year         = {1977},
+  checked      = {no},
+}
+
+@article{futamura,
+  author       = {Yoshihiko Futamura},
+  title        = {Partial Evaluation of Computation Process: An Approach to a Compiler-Compiler},
+  journal      = {Systems, Computers, Controls},
+  volume       = {2},
+  number       = {5},
+  pages        = {45--50},
+  year         = {1971},
+  checked      = {no},
+}
+
+@article{carette-kiselyov-shan,
+  author       = {Jacques Carette and Oleg Kiselyov and Chung-chieh Shan},
+  title        = {Finally Tagless, Partially Evaluated: Tagless Staged Interpreters for Simpler Typed Languages},
+  journal      = {Journal of Functional Programming},
+  volume       = {19},
+  number       = {5},
+  pages        = {509--543},
+  year         = {2009},
+  checked      = {no},
+}
+
+@book{kleene,
+  author       = {Stephen Cole Kleene},
+  title        = {Introduction to Metamathematics},
+  publisher    = {North-Holland},
+  year         = {1952},
+  checked      = {no},
+}
+
+@book{moore,
+  author       = {Ramon E. Moore},
+  title        = {Interval Analysis},
+  publisher    = {Prentice-Hall},
+  year         = {1966},
+  checked      = {no},
+}
+
+@article{goldberg,
+  author       = {David Goldberg},
+  title        = {What Every Computer Scientist Should Know About Floating-Point Arithmetic},
+  journal      = {ACM Computing Surveys},
+  volume       = {23},
+  number       = {1},
+  pages        = {5--48},
+  year         = {1991},
+  checked      = {no},
+}
+
+@book{numerical-recipes,
+  author       = {William H. Press and Saul A. Teukolsky and William T. Vetterling and Brian P. Flannery},
+  title        = {Numerical Recipes: The Art of Scientific Computing},
+  edition      = {3},
+  publisher    = {Cambridge University Press},
+  year         = {2007},
+  checked      = {no},
+}
+
+@misc{liouville,
+  author       = {Joseph Liouville},
+  title        = {Extension au cas des trois dimensions de la question du tracé géographique},
+  howpublished = {Note VI in Gaspard Monge, Application de l'analyse à la géométrie, fifth edition},
+  year         = {1850},
+  checked      = {no},
+}
+
+@article{hamilton-rays,
+  author       = {William Rowan Hamilton},
+  title        = {Theory of Systems of Rays},
+  journal      = {Transactions of the Royal Irish Academy},
+  volume       = {15},
+  pages        = {69--174},
+  year         = {1828},
+  checked      = {no},
+}
+
+@article{hamilton-dynamics,
+  author       = {William Rowan Hamilton},
+  title        = {On a General Method in Dynamics},
+  journal      = {Philosophical Transactions of the Royal Society of London},
+  volume       = {124},
+  pages        = {247--308},
+  year         = {1834},
+  checked      = {no},
+}
+
+@article{dirac,
+  author       = {Paul A. M. Dirac},
+  title        = {Quantised Singularities in the Electromagnetic Field},
+  journal      = {Proceedings of the Royal Society of London, Series A},
+  volume       = {133},
+  pages        = {60--72},
+  year         = {1931},
+  checked      = {no},
+}
+
+@article{wu-yang,
+  author       = {Tai Tsun Wu and Chen Ning Yang},
+  title        = {Concept of Nonintegrable Phase Factors and Global Formulation of Gauge Fields},
+  journal      = {Physical Review D},
+  volume       = {12},
+  number       = {12},
+  pages        = {3845--3857},
+  year         = {1975},
+  checked      = {no},
+}
+
+@article{brill-lindquist,
+  author       = {Dieter R. Brill and Richard W. Lindquist},
+  title        = {Interaction Energy in Geometrostatics},
+  journal      = {Physical Review},
+  volume       = {131},
+  number       = {1},
+  pages        = {471--476},
+  year         = {1963},
+  checked      = {no},
+}
+
+@article{einstein-rosen,
+  author       = {Albert Einstein and Nathan Rosen},
+  title        = {The Particle Problem in the General Theory of Relativity},
+  journal      = {Physical Review},
+  volume       = {48},
+  number       = {1},
+  pages        = {73--77},
+  year         = {1935},
+  checked      = {no},
+}
+
+@article{kutta,
+  author       = {Wilhelm Kutta},
+  title        = {Beitrag zur näherungsweisen Integration totaler Differentialgleichungen},
+  journal      = {Zeitschrift für Mathematik und Physik},
+  volume       = {46},
+  pages        = {435--453},
+  year         = {1901},
+  checked      = {no},
+}
+
+@book{butcher,
+  author       = {John C. Butcher},
+  title        = {Numerical Methods for Ordinary Differential Equations},
+  edition      = {3},
+  publisher    = {Wiley},
+  year         = {2016},
+  checked      = {no},
+}
+
+@inproceedings{porter-duff,
+  author       = {Thomas Porter and Tom Duff},
+  title        = {Compositing Digital Images},
+  booktitle    = {Computer Graphics (Proceedings of SIGGRAPH 84)},
+  volume       = {18},
+  number       = {3},
+  pages        = {253--259},
+  year         = {1984},
+  checked      = {no},
+}
+
+@article{belady,
+  author       = {László A. Bélády},
+  title        = {A Study of Replacement Algorithms for a Virtual-Storage Computer},
+  journal      = {IBM Systems Journal},
+  volume       = {5},
+  number       = {2},
+  pages        = {78--101},
+  year         = {1966},
+  checked      = {no},
+}
+
+@techreport{morton,
+  author       = {G. M. Morton},
+  title        = {A Computer Oriented Geodetic Data Base and a New Technique in File Sequencing},
+  institution  = {IBM},
+  year         = {1966},
+  checked      = {no},
+}
+
+@article{van-der-corput,
+  author       = {Johannes G. van der Corput},
+  title        = {Verteilungsfunktionen},
+  journal      = {Proceedings of the Koninklijke Akademie van Wetenschappen te Amsterdam},
+  volume       = {38},
+  pages        = {813--821},
+  year         = {1935},
+  checked      = {no},
+}
+
+% Curvature: what a space a tensor's prices live on is, and the cube complexes that are such spaces.
+
+@misc{openai-spectrum,
+  author       = {OpenAI},
+  title        = {Euclidean geometry in the asymptotic spectrum of tensors},
+  howpublished = {preprint},
+  month        = {November},
+  year         = {2026},
+  url          = {https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026},
+}
+
+@book{bridson-haefliger,
+  author       = {Martin R. Bridson and André Haefliger},
+  title        = {Metric Spaces of Non-Positive Curvature},
+  publisher    = {Springer},
+  series       = {Grundlehren der mathematischen Wissenschaften},
+  volume       = {319},
+  year         = {1999},
+  checked      = {no},
+}

@@ -1,0 +1,21 @@
+; The solver's rules. Each says that two expressions come to the same number, whatever fills their holes, and
+; so is an affordance: an expression of the first shape may be rewritten to the second. The solver searches the
+; forms they lead to for the cheapest, by what it is asked to make less of. `--rules` holds every rule here to every way of taking it:
+; as numbers, as f32, and on each chip.
+;
+;     (rule name from to)
+;     (rule name from to bits-may-differ)
+;
+; In `from`, a name that is applied stands for itself, and any other name is a hole that any expression fits.
+; A hole met twice must be fitted by the same expression both times. What a rewrite saves is not written: it is
+; counted, each time, on the arrow the whole form lowers to.
+
+; A sum either way round. In f32 too: the bits are the same.
+(rule commute-sum (+ a b) (+ b a))
+
+; A sum of three, grouped the other way. True of numbers; in f32 each grouping rounds a different pair first.
+(rule regroup-sum (+ (+ a b) c) (+ a (+ b c)) bits-may-differ)
+
+; A product and a sum, as one instruction. It rounds once where there were two roundings.
+(rule fuse-multiply-add (+ (* a b) c) (fma a b c) bits-may-differ)
+(rule fuse-multiply-add (+ c (* a b)) (fma a b c) bits-may-differ)

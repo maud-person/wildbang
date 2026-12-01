@@ -1,0 +1,98 @@
+; Polynomials, said: a representation whose number is a polynomial in some unknowns, exactly, so that what is known
+; of a number run in it is known of every point at once. A polynomial is its terms, greatest first (by degree, then by
+; its exponents in order), each (list exponents coefficient), no coefficient nothing: as the engine gives an atom's
+; (walk/engine.rs), so two that are equal are equal as kept. It is held as (record (terms ...)), which tells a tree
+; of polynomials from a list of terms.
+;
+; A function run in it (in) is the polynomial it is: an atom's value at the unknowns themselves is the atom's
+; polynomial, a chart and then an atom is the atom seen through the chart, and pushed there it is its slope, each had
+; by running. And since its numbers are terms a text reads, a text decides by them: whether one is nothing, what
+; degree it has, whether two are one. What makes no polynomial is refused, with why: a quotient by one that is no
+; number, a root or a floor of one, a choice not known everywhere, a number of the run. A truth is yes or no where
+; it is so at every point, and nothing where it is not known to be.
+;
+; Everything here is reckoned while writing: nothing is written.
+
+(use std)
+
+; The number a polynomial is, where it is one; nothing where it is not.
+(set as-number (lambda (p)
+  (let ((terms (get p terms)))
+    (if (empty? terms) 0
+      (if (exactly (above (length terms) 1)) nothing
+        (if (exactly (above (fold + 0 (nth (first terms) 0)) 0)) nothing (nth (first terms) 1)))))))
+
+(set polynomials-in (lambda (unknowns)
+  (let ((nought? (lambda (c) (exactly (not (above (* c c) 0)))))
+        (equal? (lambda (a b) (exactly (not (or (above a b) (above b a))))))
+        (degree (lambda (exponents) (exactly (fold + 0 exponents))))
+        (held (lambda (terms) (record (terms terms))))
+        (no-polynomial (refused (record (no-polynomial (record)))))
+        ; Terms in any order, like ones said more than once: in order, each monomial once, none of them nothing.
+        (collected (lambda (terms)
+          (filter (lambda (term) (not (nought? (nth term 1))))
+            (fold (lambda (done term)
+                    (if (empty? done) (list term)
+                      (if (every (zip-with equal? (nth (first done) 0) (nth term 0)))
+                        (append (list (list (nth term 0) (exactly (+ (nth (first done) 1) (nth term 1))))) (rest done))
+                        (append (list term) done))))
+                  (list)
+                  (sorted (lambda (term) (append (list (degree (nth term 0))) (nth term 0))) terms)))))
+        (scaled (lambda (terms c) (map (lambda (term) (list (nth term 0) (exactly (* c (nth term 1))))) terms)))
+        (of-number (lambda (c) (held (if (nought? c) (list) (list (list (map (lambda (k) 0) (range unknowns)) c))))))
+        (sum (lambda (a b) (held (collected (append (get a terms) (get b terms))))))
+        (difference (lambda (a b) (held (collected (append (get a terms) (scaled (get b terms) -1))))))
+        (product (lambda (a b)
+          (held (collected (flat-once
+            (map (lambda (s)
+                   (map (lambda (t) (list (zip-with (lambda (i j) (exactly (+ i j))) (nth s 0) (nth t 0))
+                                          (exactly (* (nth s 1) (nth t 1)))))
+                        (get b terms)))
+                 (get a terms)))))))
+        ; What is had only of a number: done to the number a polynomial is, refused of one that is none.
+        (of-a-number (lambda (p does) (let ((c (as-number p))) (if (nothing? c) no-polynomial (does c))))))
+    (record
+      ; A number said is itself; a number of the run is no polynomial.
+      (constant (lambda (c) (if (said? c) (of-number c) no-polynomial)))
+      (+ sum)
+      (- difference)
+      (* product)
+      (/ (lambda (a b)
+        (of-a-number b (lambda (c)
+          (if (nought? c) (refused (record (over-nothing (record)))) (held (scaled (get a terms) (exactly (/ 1 c)))))))))
+      (sqrt (lambda (a) (of-a-number a (lambda (c) (of-number (exactly (sqrt c)))))))
+      (floor (lambda (a) (of-a-number a (lambda (c) (of-number (exactly (floor c)))))))
+      (fma (lambda (a b c) (sum (product a b) c)))
+      ; Known where the difference is a number; else nothing: not known everywhere.
+      (above (lambda (a b) (let ((c (as-number (difference a b)))) (if (nothing? c) nothing (exactly (above c 0))))))
+      ; The one chosen where the truth is known, or where both are one polynomial; else no polynomial.
+      (choose (lambda (when a b)
+        (if (nothing? when)
+          (if (empty? (get (difference a b) terms)) a no-polynomial)
+          (if when a b))))
+      ; Kleene's: where the truth is not known, what both are, if they are one; else nothing.
+      (either (lambda (when a b)
+        (if (nothing? when)
+          (if (nothing? a) nothing (if (nothing? b) nothing (if (if a b (not b)) a nothing)))
+          (if when a b))))))))
+
+; The unknowns themselves, each a polynomial: what a function of a point is run at to be had everywhere.
+(set unknowns-of (lambda (unknowns)
+  (map (lambda (k) (record (terms (list (list (map (lambda (j) (if (exactly (not (or (above j k) (above k j)))) 1 0)) (range unknowns)) 1)))))
+       (range unknowns))))
+
+; In x, y, z and t: a space's own, the moment among them (the book, section 4.3). xyz are the three of space, what a
+; function of a point is run at; t-itself is the moment as an unknown: what a polynomial that says t asks where it is
+; run everywhere, so that what is known of it is known at every moment.
+(set polynomial (polynomials-in 4))
+(set xyz (map (lambda (k) (nth (unknowns-of 4) k)) (range 3)))
+(set t-itself (nth (unknowns-of 4) 3))
+
+; A function of a point, everywhere: the polynomials it gives at x, y and z themselves, each its terms; refused, with
+; why, where it is no polynomial.
+(set everywhere (lambda (f) (get (apart (in polynomial f xyz)) terms)))
+
+; Whether two polynomials are one: their difference is nothing. And a polynomial's negative.
+(set same-polynomial? (lambda (p q) (empty? (get ((get polynomial -) p q) terms))))
+(set negated (lambda (p) ((get polynomial -) (record (terms (list))) p)))
+

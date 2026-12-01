@@ -1,0 +1,7 @@
+; Rules that do not stand, to see `--rules` say so:  wildbang --rules < BAG/wrong.bang
+
+; A fused multiply-add is a product plus a number. This takes it for a product of a number and a sum.
+(rule fuse-wrong (* a (+ b c)) (fma a b c))
+
+; A regrouping, without the admission that the bits may differ.
+(rule regroup-quietly (+ (+ a b) c) (+ a (+ b c)))

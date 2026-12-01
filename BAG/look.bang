@@ -1,0 +1,20 @@
+; A look over the screen: an arrow from a point to a colour.
+;
+; x runs from 0 at the left to 1 at the right, y from 0 at the top to 1 at the bottom. The three values are
+; red, green and blue, each from 0 to 1.
+;
+;     wildbang --picture look.ppm < BAG/look.bang
+
+(set square (lambda (v) (* v v)))
+
+; How far a point is from the middle.
+(set far (lambda (x y) (sqrt (+ (square (- x 0.5)) (square (- y 0.5))))))
+
+; A disc in the middle, a ring round it, and the screen beyond.
+(set in-disc (lambda (x y) (above 0.25 (far x y))))
+(set in-ring (lambda (x y) (above 0.4 (far x y))))
+
+(lambda (x y)
+  (choose (in-disc x y) (* 3 (far x y)) (choose (in-ring x y) 0.1 x))
+  (choose (in-disc x y) (- 1 (* 4 (far x y))) (choose (in-ring x y) 0.1 y))
+  (choose (in-disc x y) 0.2 (choose (in-ring x y) (* 2 (far x y)) (- 1 x))))

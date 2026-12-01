@@ -1,0 +1,13 @@
+; What each room bends light by, as the walk and what it is folded into read it: its Hamiltonian, or nothing where
+; it is flat (said-hamiltonians, from the engine; the library hamiltonians, the book's chapter 4); and, for a family,
+; its member at a point.
+
+(use std hamiltonians)
+
+; Each room's Hamiltonian, or nothing where it is flat; and whether the whole space is flat.
+(set room-hamiltonians (map (lambda (said) (if (nothing? said) nothing (said hamiltonians))) said-hamiltonians))
+(set flat-space? (empty? (filter (lambda (hamiltonian) (if (nothing? hamiltonian) no yes)) room-hamiltonians)))
+
+; A room's Hamiltonian at a point: its own, H, or its family's member there; and that member, 0 where it is one.
+(set member-at (lambda (hamiltonian x) (if (has? hamiltonian family) ((get hamiltonian member) x) 0)))
+(set hamiltonian-of (lambda (hamiltonian s) (if (has? hamiltonian family) ((get hamiltonian family) s) (get hamiltonian H))))

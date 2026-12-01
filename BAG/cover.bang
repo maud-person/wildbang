@@ -1,0 +1,160 @@
+; Covers: where a function of a point may break within a room, found while writing, by intervals (enclosed: the
+; function run over a box, each number an enclosure of every value it takes there, and whether it may be no number). A
+; box over which it is a number, broken nowhere, is proved safe; one that may break is halved, to a depth, and what is
+; left is a cover, sound (no point where it breaks is outside it) and as fine as the depth. A box proved outside the
+; room (its sentence enclosed over the box: no point of it is in the room) is no part of it. And where to look: a
+; room's own box. The danger (danger.bang) and the singularities (singular.bang) are both said with these. Everything
+; here is reckoned while writing: nothing is written.
+;
+; A box is (list low high), each a point.
+
+(use std geometry doors polynomial)
+
+(set same? (lambda (a b) (if (exactly (above a b)) no (if (exactly (above b a)) no yes))))
+(set low-of (lambda (box j) (nth (nth box 0) j)))
+(set high-of (lambda (box j) (nth (nth box 1) j)))
+
+; A box's eight halves, each half as wide along each axis.
+(set corners (list (list 0 0 0) (list 1 0 0) (list 0 1 0) (list 1 1 0) (list 0 0 1) (list 1 0 1) (list 0 1 1) (list 1 1 1)))
+(set halves (lambda (box)
+  (let ((low (nth box 0)) (high (nth box 1))
+        (middle (map (lambda (k) (exactly (/ (+ (nth low k) (nth high k)) 2))) (range 3))))
+    (map (lambda (corner)
+           (let ((upper (lambda (k) (exactly (above (nth corner k) 1/2)))))
+             (list (map (lambda (k) (if (upper k) (nth middle k) (nth low k))) (range 3))
+                   (map (lambda (k) (if (upper k) (nth high k) (nth middle k))) (range 3)))))
+         corners))))
+
+; Whether an enclosure may be no number; and whether it may be at or below nothing (its low end unbounded, or not
+; above nothing).
+(set broken? (lambda (e) (get e broken)))
+(set reaches-down? (lambda (e) (if (nothing? (get e lo)) yes (if (exactly (above (get e lo) 0)) no yes))))
+(set reaches-up? (lambda (e) (if (nothing? (get e hi)) yes (if (exactly (above 0 (get e hi))) no yes))))
+
+; A polynomial at some polynomials, put in for x, y and z: itself seen there, by running it at them.
+(set seen-at (lambda (p at) (in polynomial (lambda (q) (value p q)) (append at (list t-itself)))))
+; A polynomial at a moment said: its slice then, which is still.
+(set at-moment (lambda (p m) (in polynomial (lambda (q) (value p q)) (append xyz (list ((get polynomial constant) m))))))
+
+; An atom at a point, said about its own middle: where it has one that is not the origin (doors.bang, middle: where a
+; quadric's slope is nothing), the atom seen through the shift there, at the point less the middle. Equal as numbers,
+; and nearer as enclosures: of a ball off the origin its terms say x twice, x² − (3/2)x, and an interval forgets that
+; the two are one x; seen from its middle it is squares alone, each one number said once. Any other atom, as it is.
+(set about-middle (lambda (atom)
+  (let ((m (if (exactly (above (degree-of atom) 1)) (exactly (middle atom)) nothing)))
+    (if (if (nothing? m) yes (every (map (lambda (c) (same? c 0)) m)))
+      (lambda (x) (value atom x))
+      (let ((number (get polynomial constant)) (plus-of (get polynomial +))
+            (seen (seen-at atom (map (lambda (k) (plus-of (nth xyz k) (number (nth m k)))) (range 3)))))
+        (lambda (x) (value seen (sub x m))))))))
+
+; Whether a point is in a room, as a number: 1 where it is, 0 where it is not. The room's sentence (geometry.bang),
+; of what its atoms are there, each said about its middle; a flag, so that it can be enclosed: over a box it lies in
+; [1, 1] where every point of the box is in the room, in [0, 0] where none is, and in [0, 1] where the box does not
+; say.
+(set in-room (lambda (room)
+  (let ((atoms (map about-middle (nth rooms room))))
+    (lambda (x) (flag ((sentence room) (map (lambda (at) (at x)) atoms)))))))
+; Whether a box may hold a point of the room, of its in-room enclosed: unless no point of it is in the room.
+(set may-hold? (lambda (e) (if (nothing? (get e hi)) yes (exactly (above (get e hi) 1/2)))))
+
+; Of some boxes, those over which f, enclosed, breaks? says may break, and which may hold a point of a region, said
+; as a room's is (in-room: 1 where a point is in it, else 0): one enclosure of f and of the region for them all.
+(set may-break (lambda (f breaks? within boxes)
+  (let ((said (enclosed (lambda (x) (list (f x) (within x))) boxes)))
+    (map (lambda (pair) (nth pair 0))
+         (filter (lambda (pair) (let ((e (nth pair 1))) (if (breaks? (nth e 0)) (may-hold? (nth e 1)) no)))
+                 (pairs boxes said))))))
+
+; A cover of where f may break within a region, from a box: the boxes that may, halved and asked again, depth times.
+(set cover (lambda (f breaks? within box depth)
+  (iterate depth (lambda (boxes) (may-break f breaks? within (flat-once (map halves boxes))))
+           (may-break f breaks? within (list box)))))
+
+; Where a wall may pinch: where its atom may be nothing (its surface may be there) and the way it faces there may be
+; no number (a unit of its slope, where its slope may be nothing): Cayley's nodes, a cone's tip.
+(set facing-at (lambda (atom) (lambda (x) (list (value atom x) (unit (lowered (slope atom x)))))))
+(set pinched? (lambda (e) (if (reaches-down? (nth e 0)) (if (reaches-up? (nth e 0)) (any (map broken? (nth e 1))) no) no)))
+
+; Boxes that touch (along every axis, each reaching the other) taken as one, the box that holds both, until none
+; touch: a cluster becomes its bounding box. Coarser than joining, and as sound, since a box that holds a cover covers
+; it; a node of a wall, where the cover's boxes lie along a cone, becomes one box, not a dozen.
+(set touch? (lambda (a b)
+  (every (map (lambda (j) (if (exactly (above (low-of a j) (high-of b j))) no (if (exactly (above (low-of b j) (high-of a j))) no yes))) (range 3)))))
+(set holding (lambda (a b)
+  (list (map (lambda (j) (if (exactly (above (low-of a j) (low-of b j))) (low-of b j) (low-of a j))) (range 3))
+        (map (lambda (j) (if (exactly (above (high-of a j) (high-of b j))) (high-of a j) (high-of b j))) (range 3)))))
+(set huddled-once (lambda (boxes)
+  (fold (lambda (hulls box)
+          (let ((placed (fold (lambda (state hull)
+                                (if (nth state 1)
+                                  (list (append (nth state 0) (list hull)) yes)
+                                  (if (touch? hull box) (list (append (nth state 0) (list (holding hull box))) yes) (list (append (nth state 0) (list hull)) no))))
+                              (list (list) no) hulls)))
+            (if (nth placed 1) (nth placed 0) (append (nth placed 0) (list box)))))
+        (list) boxes)))
+(set huddled (lambda (boxes) (iterate 4 huddled-once boxes)))
+
+; Where a room is sought: from its own box, so that no room is too large. Each of its six sides is searched for the
+; least power of two past which it has no point: the slab beyond, out to far, is proved to hold none where some atom of
+; the room is above nothing all over it. Searched by halving the powers, 2⁰ to 2²⁰, the six sides asked together, five
+; times; a side never proved is a side where the room has no end, and there it is sought as far as cover-reach, and
+; said so.
+; [junction] A room with no end is sought only to cover-reach: a bound chosen, and said wherever it binds (in
+; --singularities and on the gate's page), so the gap is an affordance and not a silence. Two general ways would join
+; in here. (B) Projective charts: the room's far reaches squeezed into six bounded boxes, one per face of a cube, by
+; (u, v, w) = (y/x, z/x, 1/x) where x is largest and alike for the others; a wall's polynomial of degree d times w^d
+; stays a polynomial, so the cover and Krawczyk's step run there unchanged, and infinity is the face w = 0. It covers a
+; wall whole; a Hamiltonian, whose chart map divides by w, would still want a reach told apart from its own breaks.
+; (C) An exact decision procedure: Tarski showed the real numbers' first-order theory decidable, and Collins' cylindrical
+; algebraic decomposition decides it, so where a room breaks could be said exactly, infinity and all; but it wants big
+; integers and algebraic numbers, and runs in time doubly exponential in its size.
+(set cover-reach 64)
+(set finest 1/8)
+(set two-to (lambda (e) (fold (lambda (w once) (exactly (* w 2))) 1 (range e))))
+(set sides (list (list 0 1) (list 0 -1) (list 1 1) (list 1 -1) (list 2 1) (list 2 -1)))
+; The slab beyond 2^e on a side, out to far, whole: a square is never below nothing over it, whichever side of
+; nothing its number lies (an arrow says a number times itself once, and an enclosure holds that as a square).
+(set beyond (lambda (side e)
+  (let ((k (nth side 0)) (up (same? (nth side 1) 1)) (b (two-to e)) (out (exactly (neg far)))
+        (span (lambda (j) (if (same? j k) (if up (list b far) (list out (exactly (neg b)))) (list out far)))))
+    (list (map (lambda (j) (nth (span j) 0)) (range 3)) (map (lambda (j) (nth (span j) 1)) (range 3))))))
+(set room-reach (lambda (within)
+  (iterate 5
+    (lambda (state)
+      (let ((middles (map (lambda (st) (exactly (max 0 (floor (/ (+ (nth st 0) (nth st 1)) 2))))) state))
+            (said (enclosed within (map (lambda (k) (beyond (nth sides k) (nth middles k))) (range 6)))))
+        (map (lambda (k)
+               (let ((lo (nth (nth state k) 0)) (hi (nth (nth state k) 1))
+                     ; Empty where no point of the slab is in the room.
+                     (empty (not (may-hold? (nth said k)))))
+                 ; A side whose least power is found asks no more.
+                 (if (exactly (above (- hi lo) 1)) (if empty (list lo (nth middles k)) (list (nth middles k) hi)) (list lo hi))))
+             (range 6))))
+    (map (lambda (side) (list -1 21)) sides))))
+; A box to seek a region in, from its reach on each side: each side its reach, or cover-reach where it has no end;
+; made a cube about its middle; and whether a side has no end. And a room's own (seek-box): of its sentence's reach,
+; or, of a room that says no atom, with no end on any side.
+(set box-of (lambda (reach)
+  (let ((bound (lambda (k) (let ((e (nth (nth reach k) 1))) (if (same? e 21) cover-reach (two-to e)))))
+        (endless (any (map (lambda (k) (same? (nth (nth reach k) 1) 21)) (range 6))))
+        (low (map (lambda (j) (exactly (neg (bound (exactly (+ (* 2 j) 1)))))) (range 3)))
+        (high (map (lambda (j) (bound (exactly (* 2 j)))) (range 3)))
+        (half (fold (lambda (most k) (exactly (max most (/ (- (nth high k) (nth low k)) 2)))) 0 (range 3)))
+        (middle (map (lambda (k) (exactly (/ (+ (nth low k) (nth high k)) 2))) (range 3))))
+    (record (box (list (map (lambda (k) (exactly (- (nth middle k) half))) (range 3)) (map (lambda (k) (exactly (+ (nth middle k) half))) (range 3))))
+            (endless endless)))))
+(set seek-box (lambda (room)
+  (box-of (if (empty? (nth rooms room)) (map (lambda (side) (list -1 21)) sides) (room-reach (in-room room))))))
+; How many halvings take a box down to finest.
+(set depth-for (lambda (box)
+  (let ((width (exactly (- (high-of box 0) (low-of box 0)))))
+    (fold (lambda (n once) (if (exactly (above (/ width (fold (lambda (w k) (exactly (* w 2))) 1 (range n))) finest)) (exactly (+ n 1)) n)) 0 (range 64)))))
+
+; A cover of a region alone, from its own box: the boxes, finest wide, that may hold a point of it. Where none is left,
+; the region is proved to hold no point.
+(set covered (lambda (within)
+  (let ((seek (get (box-of (room-reach within)) box))
+        (held (lambda (boxes) (map (lambda (pair) (nth pair 0))
+                                   (filter (lambda (pair) (may-hold? (nth pair 1))) (pairs boxes (enclosed within boxes)))))))
+    (iterate (depth-for seek) (lambda (boxes) (held (flat-once (map halves boxes)))) (held (list seek))))))

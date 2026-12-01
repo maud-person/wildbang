@@ -1,0 +1,53 @@
+; Danger: where what a room says may break, lit by the walk. A room that bends light says a Hamiltonian, and where it
+; may be no number (a quotient by what may be 0, a root of what may be below 0) a ray's march is not to be trusted:
+; its cover (cover.bang), the boxes that touch held as one. And where a wall pinches, the way it faces is no number, and
+; what meets it there cannot say how it turns: its singular points, proved (singular.bang), each lit as a box finest
+; wide about it, or, where one is sought and not proved, as the box it was sought in. Two objects of scrutiny, a law of
+; light and a wall, said with one machinery.
+
+(use std hamiltonians bends cover singular)
+
+; A room's Hamiltonian at a point, the momentum still: what breaks where the room's light may. Nothing for a flat room.
+(set breaks-at (lambda (room)
+  (let ((hamiltonian (nth room-hamiltonians room)))
+    (if (nothing? hamiltonian)
+      nothing
+      (lambda (x) ((hamiltonian-of hamiltonian (member-at hamiltonian x)) x still))))))
+
+; A singular point as it is lit: a box finest wide about its point, where it is said exactly; about the middle of the
+; box it is proved in, where it is not; and the box it was sought in, where it is not proved.
+(set lit-box (lambda (found)
+  (let ((box (get found box))
+        (middle (if (nothing? (get found point))
+                  (map (lambda (k) (exactly (/ (+ (low-of box k) (high-of box k)) 2))) (range 3))
+                  (get found point)))
+        (half (exactly (/ finest 2))))
+    (if (get found proved)
+      (list (map (lambda (k) (exactly (- (nth middle k) half))) (range 3)) (map (lambda (k) (exactly (+ (nth middle k) half))) (range 3)))
+      box))))
+
+; The danger of a room, sought in a box to a depth: where its Hamiltonian may break (none where it is flat), and its
+; walls' singular points.
+(set danger-of (lambda (room box depth)
+  (let ((f (breaks-at room))
+        (bent (if (nothing? f) (list) (huddled (cover f broken? (in-room room) box depth)))))
+    (append bent (map lit-box (wall-points room box depth))))))
+
+; What a space reckons of each room, once (walk/mod.rs keeps it, and the engine gives it as dangers): its danger, sought
+; in its own box to boxes finest wide.
+(set danger-reckoned (lambda (room)
+  (let ((box (get (seek-box room) box))) (danger-of room box (depth-for box)))))
+
+; Every singularity of a room, for the gate and the book: its walls' singular points; the boxes where its Hamiltonian
+; may break; and, for a room with no end, how far it was sought (nothing for one with).
+(set singularities-of (lambda (room)
+  (let ((atoms (nth rooms room))
+        (f (breaks-at room))
+        (seek (seek-box room))
+        (box (get seek box))
+        (depth (depth-for box))
+        (curved (filter (lambda (atom) (exactly (above (degree-of atom) 1))) atoms)))
+    (record
+      (points (wall-points room box depth))
+      (breaks (if (nothing? f) (list) (huddled (cover f broken? (in-room room) box depth))))
+      (sought (if (get seek endless) (if (nothing? f) (if (empty? curved) nothing box) box) nothing))))))

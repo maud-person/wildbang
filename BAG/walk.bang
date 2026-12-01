@@ -1,0 +1,220 @@
+; The walk: a ray through a space, a step at a time, and what the walk is folded into. A walk is three arrows
+; composed, start ; stepⁿ ; finish: from a point of the picture and the eye to what the walk carries; from that to
+; what it carries after one more step; and from that to a colour. Each is written from what is said here, with a
+; weave (weaves.bang) woven in; n is the weave's turns, a bound by construction, never a jump.
+;
+; The walk is given, besides the engine's queries of an atom (geometry.bang):
+;   rooms   each room's atoms, by place, the rooms in order; a stepper is given a room by its place among them
+;   doors   what each door is made of: the place of the surface it is on, the room it opens into, and what
+;           doors.bang reads to say whether it is open at a point of its surface, and where a ray that meets it
+;           there goes through
+;
+; and said-hamiltonians, each room's Hamiltonian as its maze said it (a function of the library's hamiltonians, the book's
+; chapter 4), or nothing.
+;
+; A step's truths are truths: crossed, whether it went through a door, and wall, whether it stopped at one; an
+; algebra's ends is a truth. Only where a walk's ending is carried from one arrow to the next is it held as a
+; number, 1 or 0, a flag.
+;
+; What a walk carries is (record (ray ray) (carried (list ...))): its ray, (record (at) (heading) (room) (ended)
+; (taken)), a room being a whole number held as a number, ended 1 where the walk has ended and else 0, and taken
+; the steps taken; and what each algebra carries, a record by its names. A walk that has ended stays ended: a step
+; says only whether the walk ends where it is, and the repeat the step is taken by keeps every number of a walk that
+; had ended as it was, its end (holds (ended-of state)) (rayed, below). That is Maybe's bind, and a step is its
+; Kleisli arrow; in lanes, a mask and a blend.
+;
+; Where some room bends light (a space that is not flat, known while writing), the ray carries its momentum too,
+; and a step in a room that bends light is a march: one table step of the room's Hamiltonian (hamiltonians, the book's chapter 4),
+; its chord met by the room's surfaces as a straight step's is. A flat room is stepped by the weave's stepper, as
+; it is in a flat space. Through a door, the velocity is carried as a heading is, and the far room aims afresh.
+; A space with no Hamiltonian is walked exactly as it was before any room could bend light: none of it is written.
+
+(use std geometry doors hamiltonians bends)
+
+; How a weave marches where light bends: a Butcher table, a step's length of path, and the turns it may take at
+; most (the walk takes so many, where the weave says fewer). A weave may say its own, (march (record ...)).
+(set march (record (table rk4) (h 1/8) (turns 256)))
+(set march-of (lambda (weave) (if (has? weave march) (get weave march) march)))
+
+; The momentum that sets out at a point along a unit heading, in a room: the heading itself where it is flat, else
+; Legendre's aim by the room's Hamiltonian there.
+(set aimed-in (lambda (room at heading)
+  (by room (map (lambda (hamiltonian) (if (nothing? hamiltonian) heading (aim (hamiltonian-of hamiltonian (member-at hamiltonian at)) at heading))) room-hamiltonians))))
+
+; [junction] A room that bends light is marched, a table step at a time, every turn a ray takes there: the slowest
+; walks of the gallery (the Well of Doors, about 100 ns a point on the 5800). A way that could join in: a room's
+; scattering, said once. What leaves a room is a function of what entered it, a ray on its edge to a ray on its edge,
+; the same for every walk and every eye; tabled once a maze, its error enclosed as the walk's own numbers are
+; (cover.bang), it is read at a point by interpolating, which the card's texture units do at no cost of their own, so
+; a march of a hundred steps becomes a look. What it asks: a ray on a face is four numbers (where on it, and which
+; way), and the card interpolates three at most. The Well's index has the cube's symmetry, which folds the table
+; forty-eight ways but keeps all four; a Hamiltonian round about a point keeps its angular momentum, and its
+; scattering is of one number, how far off the middle a ray aims. And a table is held to a tolerance, not to the
+; bit: the reference would read the same table. Not begun (2026-11-26; window/raster.rs says why the card's other
+; idle part, its rasterizer, did not pay).
+;
+; One march of light where it bends: a table step, timed to go about the march's length of path, of the
+; Hamiltonian of the member where it sets out; its chord, from where it set out to where it ends, met by the
+; room's surfaces as a straight chord is (chords, steppers.bang), and cut where it meets one, the momentum taken
+; along the step as far. Where the member at the end is another, the velocity is kept and the momentum aimed
+; afresh in the other. Gives (list length surface on heading momentum), the heading the velocity's way at the end.
+(set marched (lambda (march hamiltonian room at p)
+  (let ((s0 (member-at hamiltonian at))
+        (H (hamiltonian-of hamiltonian s0))
+        (dt (/ (get march h) (long (velocity H at p))))
+        (next ((table-step (get march table)) (rates-of H) dt (list at p)))
+        (d (sub (nth next 0) at))
+        (whole (long d))
+        (u (unit d))
+        (met (fold (lambda (met atom)
+                     (let ((landing (choose (above (value atom (nth next 0)) 0) (rising atom at u) whole)))
+                       (pick (above (first met) landing) (list landing atom) met)))
+                   (list whole -1) (nth rooms room)))
+        (length (nth met 0))
+        (surface (nth met 1))
+        (on (along at length u))
+        (p3 (pick (above surface (neg 1/2)) (along p (/ length whole) (sub (nth next 1) p)) (nth next 1)))
+        (s1 (member-at hamiltonian on))
+        (p4 (if (has? hamiltonian family) (pick (is s1 s0) p3 (aim (hamiltonian-of hamiltonian s1) on (velocity H on p3))) p3)))
+    (list length surface on (unit (velocity (hamiltonian-of hamiltonian s1) on p4)) p4))))
+
+; How a ray goes in a room, curved or flat: (list length surface on heading momentum).
+(set moving (lambda (weave room hamiltonian at heading momentum)
+  (if (nothing? hamiltonian)
+    (let ((met ((get weave steps) room at heading)))
+      (list (nth met 0) (nth met 1) (along at (nth met 0) heading) heading heading))
+    (marched (march-of weave) hamiltonian room at momentum))))
+
+; The algebras a weave folds into, lists flattened.
+(set woven (lambda (weave) (flatten (get weave folds))))
+
+; The ray from the eye through a point of the picture, x and y each from 0 to 1, and what each algebra carries
+; before the first step. The eye's right and up are as long as half the picture is wide and high, at a distance of
+; one along its way forward.
+(set started-one (lambda (weave x y at room right up forward)
+  (let ((across (- (* x 2) 1))
+        (down (- (* y 2) 1))
+        (way (map (lambda (k) (- (+ (nth forward k) (* across (nth right k))) (* down (nth up k)))) (range 3))))
+    (record
+      (ray (if flat-space?
+             (record (at at) (heading (unit way)) (room room) (ended 0) (taken 0))
+             (record (at at) (heading (unit way)) (momentum (aimed-in room at (unit way))) (room room) (ended 0) (taken 0))))
+      (carried (map (lambda (algebra) (if (has? algebra starts) (get algebra starts) (record))) (woven weave)))))))
+
+; Light that may go two ways. Where two doors are open on the surface a ray meets (three spaces glued along one
+; plane, say), a step takes the first said; a weave that splits, (split yes), walks two rays from each point of the
+; picture, one taking the first door said and the other the last, and sees the first in blue and the other in red
+; and green. Where the two never part, that is the colour either sees; where they do, each is seen. Of a ray that
+; meets many such surfaces, these are two of its ways: the one that always takes the first, and the one that
+; always takes the last. Whether a weave splits is known while writing, and a weave that does not writes none of it.
+; What a split walk carries is the two walks, and its own end and steps: ended where both are.
+(set split? (lambda (weave) (has? weave split)))
+(set started (lambda (weave x y at room right up forward)
+  (let ((one (started-one weave x y at room right up forward)))
+    (if (split? weave) (record (first one) (other one) (ended 0) (taken 0)) one))))
+
+; What the ray says to an algebra, by name.
+(set ray-said (lambda (ray) (record (at (get ray at)) (heading (get ray heading)) (room (get ray room)) (taken (get ray taken)))))
+
+; The eye's first leap, alone (window/raster.rs holds the card's rasterizer to it): from a point of the picture, what
+; the leap meets in a room said, (list length surface); and what it takes of one atom, how far along the eye's ray the
+; ray rises out of it. The leap is the nearest of these, the first said where two are as near (steppers.bang, into).
+(set leap-from-eye (lambda (weave room x y at eye-room right up forward)
+  (let ((ray (get (started-one weave x y at eye-room right up forward) ray)))
+    (leaps room (get ray at) (get ray heading)))))
+(set rise-from-eye (lambda (weave atom x y at eye-room right up forward)
+  (let ((ray (get (started-one weave x y at eye-room right up forward) ray)))
+    (rising atom (get ray at) (get ray heading)))))
+
+; One step: the ray goes as far as the stepper says in the room it is in, through the door open where it met a
+; surface, if one is; each algebra is shown the step; and the walk ends where the step met a wall, or an algebra
+; says so. A door is taken where the step met its surface and it is open there: the first said, where two are. Which
+; doors are asked is one of two ways, the same walk either way (doors-under-rooms?, from the engine: a knob). Every
+; door of the maze, each asked whether the surface met is its own. Or under the room: a room's own doors, chosen by
+; the room the ray is in, so a step runs fewer operations where rooms are many, and a chip opens more blocks for it;
+; measured, the slower way but for a few walks, which a gem may say. A door is open to a ray that comes to its
+; surface through its patch (doors.bang). Where some room bends light,
+; the ray goes as the room it is in says (moving), and carries its momentum: aimed afresh where it went through a
+; door, else as it went.
+(set step-taking (lambda (weave state last)
+  (let ((ray (get state ray))
+        (at (get ray at))
+        (each-room (range (length rooms)))
+        (met (if flat-space?
+               (let ((met (by (get ray room) (map (lambda (room) ((get weave steps) room at (get ray heading))) each-room))))
+                 (list (nth met 0) (nth met 1) (along at (nth met 0) (get ray heading)) (get ray heading)))
+               (by (get ray room) (map (lambda (room) (moving weave room (nth room-hamiltonians room) at (get ray heading) (get ray momentum)))
+                                       each-room))))
+        (length (nth met 0))
+        (surface (nth met 1))
+        (on (nth met 2))
+        (heading (nth met 3))
+        (asked (lambda (gone door)
+                 (pick (and (is surface (get door surface)) (open door on heading))
+                       (let ((went (through door on heading))) (list (nth went 0) (nth went 1) (get door to) yes))
+                       gone)))
+        (stays (list on heading (get ray room) no))
+        (gone (if doors-under-rooms?
+                (by (get ray room)
+                    (map (lambda (room) (let ((own (filter (lambda (door) (exactly (is (get door from) room))) doors)))
+                                     (fold asked stays (if last own (reverse own)))))
+                         each-room))
+                (fold asked stays (if last doors (reverse doors)))))
+        (crossed (nth gone 3))
+        (wall (and (not crossed) (above surface (neg 1/2))))
+        (said (merge (ray-said ray) (record (length length) (surface surface) (on on) (crossed crossed) (wall wall))))
+        (algebras (woven weave))
+        (carried (zip-with (lambda (algebra carrying)
+                             (if (has? algebra after) (merge carrying (apply-named (get algebra after) (merge said carrying))) carrying))
+                           algebras (get state carried)))
+        (ends (map (lambda (pair) (apply-named (get (nth pair 0) ends) (merge said (nth pair 1))))
+                   (filter (lambda (pair) (has? (nth pair 0) ends)) (pairs algebras carried))))
+        (after (merge
+                 (record (at (nth gone 0)) (heading (nth gone 1)))
+                 (if flat-space? (record) (record (momentum (pick crossed (aimed-in (nth gone 2) (nth gone 0) (nth gone 1)) (nth met 4)))))
+                 (record
+                   (room (nth gone 2))
+                   (ended (flag (reduce or (append (list wall) ends))))
+                   (taken (+ (get ray taken) 1))))))
+    (record (ray after) (carried carried)))))
+
+; A step of each of a split walk's two, each kept as it was where it has ended; the split walk ends where both have.
+(set step (lambda (weave state)
+  (if (split? weave)
+    (let ((one (get state first))
+          (two (get state other))
+          (one-on (pick (holds (get (get one ray) ended)) one (step-taking weave one no)))
+          (two-on (pick (holds (get (get two ray) ended)) two (step-taking weave two yes)))
+          (both (and (holds (get (get one-on ray) ended)) (holds (get (get two-on ray) ended)))))
+      (record (first one-on) (other two-on) (ended (flag both)) (taken (+ (get state taken) 1))))
+    (step-taking weave state no))))
+
+; The colour a walk comes to: each algebra's look laid over the last, the first over black.
+(set finish-one (lambda (weave state)
+  (let ((said (ray-said (get state ray))))
+    (fold (lambda (beneath pair)
+            (if (has? (nth pair 0) looks)
+              (apply-named (get (nth pair 0) looks) (merge said (nth pair 1) (record (beneath beneath))))
+              beneath))
+          (list 0 0 0)
+          (pairs (woven weave) (get state carried))))))
+
+(set finish (lambda (weave state)
+  (if (split? weave)
+    (let ((one (finish-one weave (get state first))) (two (finish-one weave (get state other))))
+      (list (nth two 0) (nth two 1) (nth one 2)))
+    (finish-one weave state))))
+
+; Whether a walk has ended, and how many steps it took: where, among its numbers, an arrow that stops early looks.
+(set ended-of (lambda (state) (if (has? state first) (get state ended) (get (get state ray) ended))))
+(set taken-of (lambda (state) (if (has? state first) (get state taken) (get (get state ray) taken))))
+
+; The ray whole, said as what it is: the ray from the eye through a point of the picture, and the step repeated at
+; most turns times, each ray ending where its walk has; what a walk carries when its steps are done. turns are the
+; walk's, known while writing (src/walk/mod.rs: the weave's, or a march's where light bends). And the walk whole: the
+; colour its ray comes to.
+(set rayed (lambda (weave turns x y at room right up forward)
+  (repeat turns (lambda (state) (step weave state)) (lambda (state) (holds (ended-of state)))
+          (started weave x y at room right up forward))))
+(set walked (lambda (weave turns x y at room right up forward)
+  (finish weave (rayed weave turns x y at room right up forward))))

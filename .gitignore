@@ -1,0 +1,16 @@
+# The shelf of sources is not published: references/NOTE.md says what is on it
+/references/*
+!/references/NOTE.md
+/target/
+
+# rust-code-analysis per-file reports: measured again by TOOLS/coalesce/measure.sh from a run's commit
+TOOLS/coalesce/metrics/*/src/
+
+# The gate's last census (TOOLS/gate/gate.sh): its verdict is kept in GATE.bangex.md, the census itself is not
+TOOLS/census/records/GATE/
+
+# The book written out as text (wildbang --evaluate): a copy to read, made afresh
+EVALUATED-*.bangex.md
+
+# The book as a PDF to send (TOOLS/preprint/preprint.sh): made afresh
+PREPRINT.pdf

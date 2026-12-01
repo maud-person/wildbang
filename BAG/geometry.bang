@@ -1,0 +1,237 @@
+; The geometry of a walk: where a ray rises out of an atom, and which way a surface faces.
+;
+; The walk gives the engine's atoms, an atom being named by its place, a whole number:
+;   atoms                every atom, by place, in order
+;   rooms, alternatives  each room's atoms, by place; and its sentence, as its alternatives, each the atoms said
+;                        together in it by where they are among the room's own, from 0
+;   polynomials          each atom's polynomial, by place, as data (walk/engine.rs): a record of its terms, its
+;                        slope's three polynomials, exactly, and its square part's (refused, past a quadric, where
+;                        it is asked for); each polynomial its terms, greatest first, each (list exponents
+;                        coefficient), the exponents of x, y and z
+; the moment, where the space says t: a number of the run, the same for every point of a walk;
+; and two lengths: far, farther than any room or draw distance, and hair, how far behind a ray a surface it rises
+; through may be and still be met, at once, since rounding can put a ray a hair past a surface it is leaving. A hair
+; is a length, along a heading that is a unit, and is compared with nothing else: where a truth is asked to a hair, it
+; is asked a hair along the ray (a door's patch a hair back, doors.bang; a room's alternatives a hair on,
+; steppers.bang).
+
+(use std tangent)
+
+; A point's coordinate, by its place. A point of the walk is three numbers of space; the fourth, the moment, is the
+; walk's own and not the point's: light takes no time, so every point of a walk is of one moment (the book, section
+; 4.3), and it is given once (moment, from the engine), not carried. A point said with four numbers has its own
+; moment, the fourth: so a proof asks a polynomial at t itself, an unknown with the other three (polynomial.bang). A term says four exponents, of x, y, z and t; a
+; polynomial that is still has none of t, and never asks the moment.
+(set moment-of (lambda (point) (if (exactly (above (length point) 3)) (nth point 3) moment)))
+(set coordinate (lambda (point k)
+  (if (exactly (above k 2)) (moment-of point) (nth point k))))
+(set still? (lambda (terms) (fold (lambda (all term) (if all (exactly (not (above (nth (nth term 0) 3) 0))) no)) yes terms)))
+
+; A polynomial at a point. Where every number of the point is said, exactly, while writing, and nothing written; else
+; written, term by term, the greatest first: each its coefficient times its powers, a coefficient of one not
+; written and of minus one taken away; and nothing, where the polynomial is nothing as said, so a term that is
+; nothing is never written.
+(set powers-at (lambda (exponents point)
+  (fold (lambda (made k)
+          (fold (lambda (made once) (if (nothing? made) (coordinate point k) (* made (coordinate point k)))) made
+                (range (nth exponents k))))
+        nothing (range (length exponents)))))
+(set terms-at (lambda (terms point)
+  (fold (lambda (sum term)
+          (let ((below (exactly (above 0 (nth term 1))))
+                (size (if below (exactly (neg (nth term 1))) (nth term 1)))
+                (powers (powers-at (nth term 0) point))
+                (made (if (nothing? powers) size (if (one? size) powers (* size powers)))))
+            (if (nothing? sum) (if below (neg made) made) (if below (- sum made) (+ sum made)))))
+        nothing terms)))
+(set said-point? (lambda (point) (fold (lambda (all n) (if all (said? n) no)) yes point)))
+(set polynomial-at (lambda (terms point)
+  (if (if (said-point? point) (if (still? terms) yes (said? (moment-of point))) no)
+    (exactly (let ((sum (terms-at terms point))) (if (nothing? sum) 0 sum)))
+    (terms-at terms point))))
+
+; An atom's polynomial: of an atom named by its place, the engine's; of a polynomial itself, a record of its terms as
+; polynomial.bang holds one, itself. So what is said of an atom here is said of any polynomial a text has.
+(set polynomial-of (lambda (atom) (if (record? atom) atom (nth polynomials atom))))
+
+; An atom's polynomial at a point; its slope there, three terms, each nothing where it is nothing; and its square
+; part taken at a way, nothing for a plane, refused past a quadric.
+(set value (lambda (atom point) (polynomial-at (get (polynomial-of atom) terms) point)))
+(set slope (lambda (atom point)
+  (let ((slope (get (polynomial-of atom) slope)))
+    (map (lambda (terms) (polynomial-at terms point)) slope))))
+(set square-part (lambda (atom way)
+  (let ((part (get (polynomial-of atom) square)))
+    (if (empty? part) nothing (polynomial-at part way)))))
+
+; A room's sentence: whether a point is in the room, said of what each of its atoms is there, in the room's order:
+; in some alternative, every atom of it not above nothing. A function giving a truth, said once, and asked in whatever
+; holds the atoms' values: at a point, a truth of the run; over a box, yes, no or neither; along a ray, where it
+; stops holding. A room that says no `or` is one alternative, and its sentence is its atoms' alone.
+(set sentence (lambda (room)
+  (lambda (values)
+    (any (map (lambda (together) (every (map (lambda (k) (not (above (nth values k) 0))) together)))
+              (nth alternatives room))))))
+
+; How an atom moves at a point along a way: its polynomial pushed there, by the tangent functor.
+(set moves (lambda (atom at way) (nth (pushed (lambda (p) (value atom p)) at way) 1)))
+
+; Along x = at + τ heading, a quadric is a τ² + b τ + c: a its square part at the heading, b its slope at the
+; point along the heading, c its value at the point.
+(set along-ray (lambda (atom at heading)
+  (list (square-part atom heading) (reduce plus (zip-with times (slope atom at) heading)) (value atom at))))
+
+; An atom's degree, known while writing: the most of its terms' exponents of space summed. It is its degree along a
+; ray, which lies in a slice: x ≤ t² is a plane at every moment.
+(set degree-of (lambda (atom)
+  (fold (lambda (most term) (let ((e (exactly (+ (nth (nth term 0) 0) (+ (nth (nth term 0) 1) (nth (nth term 0) 2))))))
+                               (if (exactly (above e most)) e most)))
+        0 (get (polynomial-of atom) terms))))
+
+; A polynomial in τ, as its coefficients from the constant up: one times another, one added to another, its slope, and
+; its value at τ by Horner's rule.
+(set poly-times (lambda (p q)
+  (map (lambda (n) (reduce + (map (lambda (i) (* (nth p i) (nth q (exactly (- n i)))))
+                                  (filter (lambda (i) (if (exactly (above (- n i) (- (length q) 1))) no yes))
+                                          (filter (lambda (i) (if (exactly (above i n)) no yes)) (range (length p)))))))
+       (range (exactly (- (+ (length p) (length q)) 1))))))
+(set poly-plus (lambda (p q)
+  (let ((longer (if (exactly (above (length q) (length p))) q p)) (shorter (if (exactly (above (length q) (length p))) p q)))
+    (map (lambda (n) (if (exactly (above (length shorter) n)) (+ (nth longer n) (nth shorter n)) (nth longer n))) (range (length longer))))))
+(set poly-slope (lambda (p) (map (lambda (n) (* (exactly (+ n 1)) (nth p (exactly (+ n 1))))) (range (exactly (- (length p) 1))))))
+(set poly-at (lambda (p t) (fold (lambda (sum c) (+ c (* t sum))) (nth p (exactly (- (length p) 1))) (rest (reverse p)))))
+
+; An atom along x = at + τ heading: its polynomial in τ, each of its terms a coefficient times the product of (at_k +
+; τ heading_k) to each exponent, expanded while writing; the numbers of the ray are of the run. A term that says t
+; has its coefficient times the moment as often, which is the same all along the ray.
+(set along-ray-poly (lambda (atom at heading)
+  (fold (lambda (sum term)
+          (let ((factors (flat-once (map (lambda (k) (map (lambda (once) (list (list (nth at k) (nth heading k))))
+                                                         (range (nth (nth term 0) k))))
+                                         (range 3))))
+                (product (fold (lambda (made factor) (if (nothing? made) (nth factor 0) (poly-times made (nth factor 0)))) nothing factors))
+                (now (fold (lambda (c once) (* c moment)) (nth term 1)
+                           (range (nth (nth term 0) 3))))
+                (scaled (if (nothing? product) (list now) (map (lambda (c) (* now c)) product))))
+            (if (nothing? sum) scaled (poly-plus sum scaled))))
+        nothing (get (polynomial-of atom) terms))))
+
+; How many times the ladder halves a span: from far, farther than any room, to past what an f32 tells near one.
+(set halvings 48)
+
+; Within a span [u, v] where p goes from at or below nothing to above it (or the other way), its root, by halving:
+; the half where p changes sign kept, halvings times.
+(set halved (lambda (p u v)
+  (let ((rises (above (poly-at p v) (poly-at p u)))
+        (span (iterate halvings
+                (lambda (span)
+                  (let ((m (* (+ (nth span 0) (nth span 1)) 1/2))
+                        (past (choose rises (above (poly-at p m) 0) (not (above (poly-at p m) 0)))))
+                    (list (choose past (nth span 0) m) (choose past m (nth span 1)))))
+                (list u v))))
+    (* (+ (nth span 0) (nth span 1)) 1/2))))
+
+; Where a line is nothing between lo and hi, kept between them; none for a constant, and hi for a line that is
+; level (it cuts nothing). The ladder's foot.
+(set roots-of-line (lambda (p lo hi)
+  (if (exactly (above (length p) 1))
+    (let ((b (nth p 1)) (moving (above (abs b) 0)))
+      (list (choose moving (min (max (/ (neg (nth p 0)) (choose moving b 1)) lo) hi) hi)))
+    (list))))
+
+; The root that adds: of a τ² + b τ + c, q = −(b + sign(b) √(b² − 4ac))/2, where the root is never a difference of
+; nearly equal numbers, so no digits are lost where b is large; the two roots are then q/a and c/q, c/q the nearer
+; nothing. (list discriminant q): the discriminant b² − 4ac, below nothing where there is no root, and q, of its
+; root where it is not. Said once, for every way to a quadratic's roots.
+(set adding-root (lambda (a b c)
+  (let ((discriminant (- (* b b) (* (* 4 a) c)))
+        (s (sqrt (max discriminant 0)))
+        (q (* (choose (above b 0) (+ b s) (- b s)) (neg 1/2))))
+    (list discriminant q))))
+
+; [domain] Where a quadratic is nothing between lo and hi, in order, by its formula: the root that adds, and the other
+; from it, so no digits are lost; each kept between lo and hi, and hi where it is not there. A sibling of its rung of
+; the ladder (quadratic-by-ladder), exact where that halves; the affordance, where an atom's polynomial reaches it.
+(set quadratic-by-formula (lambda (p lo hi)
+  (let ((keep (lambda (r) (min (max r lo) hi)))
+        (c (nth p 0)) (b (nth p 1)) (a (nth p 2))
+        (adding (adding-root a b c)) (discriminant (nth adding 0)) (q (nth adding 1))
+        (real (and (above discriminant 0) (above (abs q) 0)))
+        (one (choose (and real (above (abs a) 0)) (keep (/ q (choose (above (abs a) 0) a 1))) hi))
+        (other (choose real (keep (/ c q)) hi)))
+    (list (min one other) (max one other)))))
+
+; A polynomial's roots between lo and hi, from its slope's: they cut [lo, hi] into spans where it only rises or only
+; falls, and in each where it changes sign its root is halved for, the span's end where it does not; so they stay in
+; order, and a root that is not there is an end, which cuts nothing. A rung of the ladder.
+(set roots-from-slope (lambda (p slope-roots lo hi)
+  (let ((ends (append (list lo) (append slope-roots (list hi)))))
+    (map (lambda (k)
+           (let ((u (nth ends k)) (v (nth ends (exactly (+ k 1)))))
+             (choose (above (* (poly-at p u) (poly-at p v)) 0) v (halved p u v))))
+         (range (exactly (- (length ends) 1)))))))
+
+; A quadratic's roots by the ladder: its slope a line, the line's root cutting it in two spans, each halved for.
+(set quadratic-by-ladder (lambda (p lo hi) (roots-from-slope p (roots-of-line (poly-slope p) lo hi) lo hi)))
+
+; A polynomial's roots between lo and hi, in order: up the ladder from its quadratic rung, whose roots are had by
+; `quadratic` (by the ladder, or the formula, its sibling that knows quadrics), each rung above from the roots of the one below it,
+; its slope, back up to the polynomial. A line's by roots-of-line, a constant's none.
+(set roots-between-by (lambda (quadratic)
+  (lambda (p lo hi)
+    (if (exactly (above (length p) 3))
+      (let ((slopes (iterate (exactly (- (length p) 3)) (lambda (made) (append (list (poly-slope (nth made 0))) made)) (list p))))
+        (fold (lambda (below rung) (roots-from-slope rung below lo hi)) (quadratic (nth slopes 0) lo hi) (rest slopes)))
+      (if (exactly (above (length p) 2)) (quadratic p lo hi) (roots-of-line p lo hi))))))
+
+; Where a ray first rises through an atom's surface, up the ladder, its quadratic rung by `quadratic`: the roots of its
+; polynomial's slope along the ray cut [−hair, far] into spans where it only rises or only falls; in the first where it
+; goes from at or below nothing to above it, its root, halved for; else far. A root behind by no more than a hair is
+; where the ray is. Of any degree: a plane's, a quadric's, a cubic's.
+(set rising-by (lambda (quadratic)
+  (lambda (atom at heading)
+    (let ((p (along-ray-poly atom at heading))
+          (lo (neg hair))
+          (ends (append (list lo) (append ((roots-between-by quadratic) (poly-slope p) lo far) (list far))))
+          (spans (map (lambda (k) (list (nth ends k) (nth ends (exactly (+ k 1))))) (range (exactly (- (length ends) 1)))))
+          (first-rise (fold (lambda (found span)
+                              (let ((u (nth span 0)) (v (nth span 1))
+                                    (here (and (not (above (poly-at p u) 0)) (above (poly-at p v) 0))))
+                                (pick (and here (not (nth found 0))) (list yes u v) found)))
+                            (list no far far) spans))
+          (root (choose (nth first-rise 0) (halved p (nth first-rise 1) (nth first-rise 2)) far)))
+      (choose (above root (neg hair)) (max root 0) far)))))
+
+; The general way, every rung by the ladder: what stands without any sibling that knows our case. And past a quadric, with the
+; quadratic rung by its formula.
+(set rising-general (rising-by quadratic-by-ladder))
+(set rising-past-quadrics (rising-by quadratic-by-formula))
+
+; [domain] Where a ray first rises through a quadric's surface, out of the atom: a sibling of the ladder (rising-general),
+; exact where that halves, and the affordance for an atom of degree two at most. The roots of a τ² + b τ + c are q/a and c/q,
+; q the root that adds (adding-root); the one it rises through is the greater where a is above 0, else the lesser. A plane is risen through at −c/b, where b is above 0. Where the
+; surface is never risen through, or only behind by more than a hair, far.
+(set rising-quadric (lambda (atom at heading)
+  (let ((abc (along-ray atom at heading)) (a (nth abc 0)) (b (nth abc 1)) (c (nth abc 2))
+        (root (if (nothing? a)
+                (choose (above b 0) (/ (neg c) b) far)
+                (let ((adding (adding-root a b c)) (discriminant (nth adding 0)) (q (nth adding 1))
+                      (one (/ q a))
+                      (other (/ c q)))
+                  (choose (above discriminant 0) (choose (above a 0) (max one other) (min one other)) far)))))
+    (choose (above root (neg hair)) (max root 0) far))))
+
+; Where a ray first rises through any atom's surface: the affordance, known while writing from its degree: a quadric's
+; by its formula, an atom past one up the ladder, its quadratic rung by formula too. rising-general is the same without
+; either; the walk's tests hold the two together.
+(set rising (lambda (atom at heading)
+  (if (exactly (above (degree-of atom) 2)) (rising-past-quadrics atom at heading) (rising-quadric atom at heading))))
+
+; The way a surface faces out of its atom at a point: its slope there, made a unit. Which surface is said by its
+; place; each atom's slope is written, and the one met chosen by its place (by: a tree, so one slope is run). No way,
+; where no surface was met (its place below nothing), or the space has no atom.
+(set facing-out (lambda (surface at)
+  (if (empty? atoms) (list 0 0 0)
+    (pick (above surface (neg 1/2))
+          (by surface (map (lambda (atom) (unit (lowered (slope atom at)))) atoms))
+          (list 0 0 0)))))

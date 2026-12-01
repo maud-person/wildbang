@@ -1,0 +1,10 @@
+maze	name	room	singularity	proved	where
+5	a hyperboloid's throat	throat	sought only within this box: the room has no end	no	[-64.0000, 64.0000] × [-64.0000, 64.0000] × [-64.0000, 64.0000]
+6	under a saddle	under	sought only within this box: the room has no end	no	[-64.0000, 64.0000] × [-64.0000, 64.0000] × [-64.0000, 64.0000]
+15	Dirac's monopole, one choice of potential	cube	where its Hamiltonian may break	no	[-0.2500, 0.2500] × [-0.2500, 0.2500] × [-1.1250, 0.1250]
+16	the monopole in Wu and Yang's two choices	cube	where its Hamiltonian may break	no	[-0.2500, 0.2500] × [-0.2500, 0.2500] × [-0.1250, 0.1250]
+20	Cayley's cubic room	cubic	a singular point of its wall	yes	(-0.5, -0.5, -0.5)
+20	Cayley's cubic room	cubic	a singular point of its wall	yes	(0.5, 0.5, -0.5)
+20	Cayley's cubic room	cubic	a singular point of its wall	yes	(0.5, -0.5, 0.5)
+20	Cayley's cubic room	cubic	a singular point of its wall	yes	(-0.5, 0.5, 0.5)
+20	Cayley's cubic room	cubic	sought only within this box: the room has no end	no	[-64.0000, 64.0000] × [-64.0000, 64.0000] × [-64.0000, 64.0000]

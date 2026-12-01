@@ -1,0 +1,38 @@
+gem        62637b83aa88c386
+walk       a crate thrown round a ring by leap = (record (steps leaps) (folds (list walls facing (distance draw haze) warned)) (turns leaps-at-most))
+device     Rtx3080, 16 threads
+machine    NVIDIA GeForce RTX 3080 (Vulkan, 620.70.06)
+knobs      branch [0, 1, 8, 12, 16, 32, 64]; tiles [0, 1]; rooms [0, 1]
+searched   28 of 28 points, from seed 0, each held to the default's bits
+best       branch=32,tiles=0,rooms=1
+ns         0.4 a point; the default branch=8,tiles=0,rooms=0 0.5: 1.19 times as fast
+session    2026-11-26: 28 points, 9 s
+tried
+  branch=8,tiles=0,rooms=0                    0.5 ns
+  branch=0,tiles=0,rooms=0                    0.6 ns
+  branch=1,tiles=0,rooms=0                    0.6 ns
+  branch=12,tiles=0,rooms=0                   0.5 ns
+  branch=16,tiles=0,rooms=0                   0.5 ns
+  branch=32,tiles=0,rooms=0                   0.6 ns
+  branch=64,tiles=0,rooms=0                   0.6 ns
+  branch=8,tiles=1,rooms=0                    0.5 ns
+  branch=8,tiles=0,rooms=1                    0.6 ns  OTHER BITS: not kept
+  branch=0,tiles=1,rooms=0                    0.6 ns
+  branch=16,tiles=1,rooms=0                   0.5 ns
+  branch=0,tiles=0,rooms=1                    0.7 ns
+  branch=16,tiles=0,rooms=1                   0.4 ns
+  branch=0,tiles=1,rooms=1                    0.7 ns
+  branch=16,tiles=1,rooms=1                   0.4 ns
+  branch=64,tiles=1,rooms=0                   0.6 ns
+  branch=64,tiles=0,rooms=1                   0.5 ns
+  branch=8,tiles=1,rooms=1                    0.6 ns  OTHER BITS: not kept
+  branch=64,tiles=1,rooms=1                   0.5 ns
+  branch=1,tiles=1,rooms=0                    0.5 ns
+  branch=32,tiles=1,rooms=0                   0.6 ns
+  branch=1,tiles=0,rooms=1                    0.6 ns  OTHER BITS: not kept
+  branch=32,tiles=0,rooms=1                   0.4 ns
+  branch=1,tiles=1,rooms=1                    0.6 ns  OTHER BITS: not kept
+  branch=32,tiles=1,rooms=1                   0.4 ns
+  branch=12,tiles=1,rooms=0                   0.5 ns
+  branch=12,tiles=0,rooms=1                   0.5 ns
+  branch=12,tiles=1,rooms=1                   0.5 ns

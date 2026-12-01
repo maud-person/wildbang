@@ -1,0 +1,4 @@
+; A sum of eight, as it is said: one after another, a chain seven sums long.
+; `--minimize cycles` regroups it into a tree three sums deep, the same seven sums.
+
+(lambda (a b c d e f g h) (+ a b c d e f g h))

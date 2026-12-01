@@ -1,0 +1,175 @@
+; Doors: the ways through a gluing, said of what each door is given exactly (walk/engine.rs), a door a record of
+;   surface, to, arrives   the place of the surface it is on, the room it opens into, and the place of the surface
+;                          it arrives on
+;   from                   the room it is a door of
+;   within                 the atoms of its patch: what a ray must come to its surface within, for the door to be
+;                          open to it
+;   chart, back            the gluing's chart, a function of a point, written (an arrow), and its way back; each its
+;                          three polynomials instead, where it says t
+;   near, far              for a gluing of two shapes, each patch's centre and the atoms of its gauge:
+;                          (record (centre point) (atoms (list (record (atom a) (degree k)) ...)))
+; and gauge-floor, below which a gauge is nothing.
+;
+; A door's way is an arrow from a point of its patch to where that point arrives. A plain gluing's way is its
+; chart. A gluing of two shapes is four ways composed: the point laid flat on the plane touching the near surface
+; at its centre; carried by the chart; slid along its ray from the far centre by the ratio of the two patches'
+; gauges, so it is as far out in the far patch as it was in the near; and set down on the far surface.
+;
+; What a door does to a heading is never written out: its part along the near surface goes by the way's tangent
+; map, and its part across goes on into the far room, across the far surface. That one rule is a mirror's
+; reflection where the way is a fold, and a lens's bending where a curved patch is laid flat on a flat one; the
+; walk asks no door which it is.
+
+(use std geometry linear)
+
+; Where a chart takes a point. A chart that is still is given written, an arrow; one that says t is given as its three
+; polynomials, each asked at the point and the walk's moment.
+(set charted (lambda (chart p) (if (list? chart) (map (lambda (to) (value to p)) chart) (chart p))))
+
+; Whether a door is open to a ray that meets its surface at a point, along a heading: where the ray comes to it
+; through its patch, no atom of the patch above nothing a hair back along itself. A hair back, since rounding can put
+; the point a hair past an atom the ray leaves just there, as where a patch's edge is the room's own; so a ray is asked
+; of a patch where it was, as one that sets out is asked of a room where it will be, a hair on (steppers.bang). A
+; door whose patch is its whole surface says no atom, and is open to every ray that meets it.
+(set open (lambda (door on heading)
+  (if (empty? (get door within)) yes
+    (let ((back (along on (exactly (neg hair)) heading)))
+      (not (any (map (lambda (atom) (above (value atom back) 0)) (get door within))))))))
+
+; A surface's way out at a point said, a unit: how it moves there along each axis, reckoned while writing.
+(set axis (lambda (surface centre)
+  (unit (exactly (map (lambda (e) (moves surface centre e)) (list (list 1 0 0) (list 0 1 0) (list 0 0 1)))))))
+
+; Laid flat: a point dropped along the near axis, the surface's way out at its centre, onto the plane touching the
+; surface there.
+(set flat (lambda (surface centre p)
+  (let ((n (axis surface centre))
+        (depth (dot (sub p centre) n)))
+    (map (lambda (k) (- (nth p k) (* (nth n k) depth))) (range 3)))))
+
+; Euler's identity, which a gauge stands on: h − h(c) grows as the k-th power of a distance from the centre c where
+; (x − c) · ∇h(x) = k (h(x) − h(c)). How far an atom is from it at a point: h moved at x along x − c, less k times
+; how far h is above what it is at c. Where a patch is glued, it is run everywhere on the plane touching the surface
+; at the centre (`represent::Polynomial`), and the gauge is of degree k where it is nothing there.
+(set homogeneity-gap (lambda (atom centre degree x)
+  (- (moves atom x (sub x centre)) (* degree (- (value atom x) (value atom centre))))))
+
+; The plane touching a surface at a point of it, as an atom: how the surface moves there toward x, ∇s(c) · (x − c),
+; nothing on the plane. Where a patch is glued, run everywhere, and the plane its gauges are asked on.
+(set touching (lambda (surface centre x) (moves surface centre (sub x centre))))
+
+; Where a quadric's slope is nothing, and what kind of point that is: its slope is affine, b + H x over the axes it
+; speaks of, so b is the slope at nothing and each column of H the slope at that axis's unit less b, each had by
+; running (H is symmetric: its columns are its rows); and H x = −b, eliminated, its pivots with it. (record point
+; pivots), the point back among its coordinates, nothing on the axes it does not speak of; nothing for nothing, for a
+; plane (its slope is never nothing), past a quadric, or where a pivot is nothing. The moment is an axis as the three
+; of space are (the book, section 4.3): of an atom that says t the point has four coordinates, a place and a moment,
+; and it is a quadric where no term's exponents, t's among them, come to more than two. Reckoned, within exactly.
+(set axes-of (lambda (atom) (if (still? (get (polynomial-of atom) terms)) 3 4)))
+(set spoken (lambda (atom)
+  (filter (lambda (k) (above (fold (lambda (most term) (max most (nth (nth term 0) k))) 0 (get (polynomial-of atom) terms)) 0))
+          (range (axes-of atom)))))
+(set past-a-quadric? (lambda (atom)
+  (any (map (lambda (term) (above (fold + 0 (nth term 0)) 2)) (get (polynomial-of atom) terms)))))
+(set level-of (lambda (atom)
+  (if (any (list (empty? (get (polynomial-of atom) terms)) (is (degree-of atom) 1) (past-a-quadric? atom))) nothing
+    (let ((n (axes-of atom))
+          (axes (spoken atom))
+          (unit-at (lambda (k) (map (lambda (j) (if (is j k) 1 0)) (range n))))
+          (slope-at (lambda (x) (map (lambda (k) (moves atom x (unit-at k))) axes)))
+          (b (slope-at (map (lambda (j) 0) (range n))))
+          (H (map (lambda (k) (sub (slope-at (unit-at k)) b)) axes))
+          (solved (eliminated H (map neg b))))
+      (if (nothing? solved) nothing
+        (record (point (map (lambda (k) (fold (lambda (at j) (if (is (nth axes j) k) (nth (get solved solution) j) at)) 0 (range (length axes))))
+                            (range n)))
+                (pivots (get solved pivots))))))))
+
+; A quadric's middle: where its slope is nothing, where that is one point of space (a cone's patch is centred there);
+; of an atom that is still. And its greatest value, where it falls away from its level in every direction (each pivot
+; below nothing): what it is there; of an atom that says t, its greatest at any place and any moment.
+(set middle (lambda (atom)
+  (if (still? (get (polynomial-of atom) terms))
+    (let ((level (level-of atom))) (if (nothing? level) nothing (get level point)))
+    nothing)))
+(set greatest (lambda (atom)
+  (let ((level (level-of atom)))
+    (if (nothing? level) nothing
+      (if (every (map (lambda (p) (above 0 p)) (get level pivots))) (value atom (get level point)) nothing)))))
+
+; How far out a point of a patch is, its gauge: the largest of its atoms', ((h(x) − h(c)) / −h(c)) to the power
+; one over the degree of h − h(c) about the centre, as proved where the patch was glued (`homogeneity-gap`).
+(set gauge (lambda (patch x)
+  (fold (lambda (most each)
+          (let ((atom (get each atom))
+                (depth (exactly (neg (value atom (get patch centre)))))
+                (first (/ (+ (value atom x) depth) depth))
+                (out (if (exactly (above (get each degree) 1)) (sqrt (max first 0)) first)))
+            (max out most)))
+        0 (get patch atoms))))
+
+; Slid: a point of the plane touching the far surface at its centre moved along its ray from that centre by the
+; near gauge, seen back through the chart, over the far gauge. At the centre, where the far gauge is nothing,
+; there is no ray to slide along, and it stays.
+(set slide (lambda (door p)
+  (let ((c (get (get door far) centre))
+        (near (gauge (get door near) (charted (get door back) p)))
+        (far (gauge (get door far) p))
+        (ratio (choose (above far gauge-floor) (/ near (max far gauge-floor)) 1)))
+    (map (lambda (k) (+ (nth c k) (* (- (nth p k) (nth c k)) ratio))) (range 3)))))
+
+; Dropped: a point moved along a way onto a surface, at the root of g(p + t way) = A t² + B t + C nearer nothing, C over the root that adds (adding-root), which loses no digits where B is large. A plane, with no A, is
+; had at −C/B.
+; [junction] A quadric's alone: a door on a surface past one is refused (its square part is not kept); the ladder,
+; its roots along the way, is the general way, not joined in here yet. Set down: dropped along the far axis.
+(set dropped (lambda (surface n p)
+  (let ((c (value surface p))
+        (b (dot (lowered (slope surface p)) n))
+        (a (square-part surface n))
+        (t (if (nothing? a) (/ (neg c) b) (/ c (nth (adding-root a b c) 1)))))
+    (map (lambda (k) (+ (nth p k) (* (nth n k) t))) (range 3)))))
+(set set-down (lambda (surface centre p) (dropped surface (axis surface centre) p)))
+
+; A point's foot on a surface: the point of the surface nearest it. It is dropped onto the surface along the
+; surface's slope where it stands; of a plane that is its foot at once, and of a surface that curves it is dropped
+; again along the slope at the foot found, each time nearer the foot whose own slope the point lies along.
+(set foot (lambda (surface p)
+  (iterate (if (exactly (above (degree-of surface) 1)) 3 1)
+           (lambda (found) (dropped surface (unit (lowered (slope surface found))) p))
+           p)))
+
+; Where a point of a door's patch arrives: by the chart; or, for a gluing of two shapes, laid flat, carried by
+; the chart, slid by the gauges, and set down.
+(set way (lambda (door p)
+  (if (has? door near)
+    (let ((flattened (flat (get door surface) (get (get door near) centre) p)))
+      (set-down (get door arrives) (get (get door far) centre) (slide door (charted (get door chart) flattened))))
+    (charted (get door chart) p))))
+
+; A door's contract: where a point of its patch goes through it, and a way carried there. The point goes by the door's
+; way. The way's part along the surface it leaves goes by the way's tangent map; its part across goes on across the
+; surface it arrives on, into the far room, as long as it was. What crosses with a size is carried so; light is a way
+; made a unit (through).
+(set carried (lambda (door on going)
+  (let ((out (unit (lowered (slope (get door surface) on))))
+        (across (dot going out))
+        (along (map (lambda (k) (- (nth going k) (* (nth out k) across))) (range 3)))
+        (gone (pushed (lambda (p) (way door p)) on along))
+        (to (nth gone 0))
+        (into (unit (lowered (slope (get door arrives) to)))))
+    (list to (map (lambda (k) (- (nth (nth gone 1) k) (* (nth into k) across))) (range 3))))))
+
+; Where a ray that meets a door at a point goes through it, and its heading there: carried, and a unit again.
+(set through (lambda (door on heading)
+  (let ((gone (carried door on heading))) (list (nth gone 0) (unit (nth gone 1))))))
+
+; A door's arrow, of the maze's groupoid (the book, section 5.3): a point by the door's surface, on either side of
+; it, taken to where it is in the room the door opens into. Its foot on the surface goes by the door's way, and the
+; way from its foot to it, which is across the surface, is carried: so it is as far from the far surface as it was
+; from the near, on the other side. Its way back is the arrow of the door the other way. Said so of every door: what
+; the way is inside, a chart or a cap laid flat and set down, the arrow does not ask.
+(set continued (lambda (door)
+  (lambda (p)
+    (let ((on (foot (get door surface) p))
+          (gone (carried door on (sub p on))))
+      (add (nth gone 0) (nth gone 1))))))

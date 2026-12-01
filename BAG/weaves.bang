@@ -1,0 +1,47 @@
+; The ways of walking: each a weave, a record of a stepper, the algebras it is folded into, and the most steps it
+; takes:
+;   (steps stepper)      how far each step goes (steppers.bang)
+;   (folds (list ...))   what the walk is folded into (algebras, the book's chapter 5), the first's look over black; lists in it are
+;                        flattened, so how they are grouped is nothing
+;   (turns n)            the most steps: a whole number, known while writing
+
+(use std steppers algebras hamiltonians)
+
+; How far a walk sees before the haze has it, and the haze's colour.
+(set draw 24)
+(set haze (list 62/100 68/100 74/100))
+
+; How many leaps a walk takes at most: one to each surface it meets, door or wall. Through a cube of side 2, a
+; ray goes from face to face at least every 2/√3 of its way, so the draw distance is some 21 doors at most.
+(set leaps-at-most 32)
+
+; The length of a fixed step or a chord, and how many steps of it go the draw distance: as many as fit, and one
+; more for each surface met on the way, a step that meets one being cut short there.
+(set h 1/4)
+(set turns-of (lambda (h) (exactly (+ (ceiling (/ draw h)) leaps-at-most))))
+
+; Where a room's Hamiltonian may break, lit red (its danger, found while writing: danger.bang); laid over the haze,
+; which it is already seen through. A space with no danger writes none of it.
+(set warned (danger draw))
+
+(set leap (record (steps leaps) (folds (list walls facing (distance draw haze) warned)) (turns leaps-at-most)))
+(set leap-darker-through-doors
+  (record (steps leaps) (folds (list walls facing (doors-darken 1/4) (distance draw haze) warned)) (turns leaps-at-most)))
+(set chord (record (steps (chords h)) (folds (list walls facing (distance draw haze) warned)) (turns (turns-of h))))
+(set fixed (record (steps (fixed-steps h)) (folds (list walls facing (distance draw haze) warned)) (turns (turns-of h))))
+(set normals (record (steps leaps) (folds (list painted (distance draw haze) warned)) (turns leaps-at-most)))
+(set heat-of-chords (record (steps (chords h)) (folds (list (reach draw) (heat (turns-of h)))) (turns (turns-of h))))
+; Where the walk's own f32s can no longer tell a hair (past-f32, the book's chapter 5): looked through on purpose.
+(set f32-edge (record (steps leaps) (folds (list walls facing (distance draw haze) (past-f32 draw))) (turns leaps-at-most)))
+
+; The height of maze 27's curve where a walk ended (zigzag-of, the book's chapter 4), as a tint: high warm, low cold. Its
+; light does not feel the height, so it is painted. Where x is not in (0, 1], as in every other maze, nothing is tinted.
+(set curve-height (lambda (x) (choose (above x 0) (choose (above x 1) 1/2 (/ (+ ((zigzag-of 1) x) 1) 2)) 1/2)))
+(set heights (record (looks (lambda (at beneath)
+  (let ((c (curve-height (nth at 0))) (on (choose (above (nth at 0) 0) (choose (above (nth at 0) 1) 0 1) 0)))
+    (zip-with (lambda (b tint) (* b (+ (- 1 on) (* on tint)))) beneath (list (+ 3/5 (* 2/5 c)) 4/5 (- 1 (* 2/5 c)))))))))
+(set zigzag-heights (record (steps leaps) (folds (list walls facing heights (distance draw haze) warned)) (turns leaps-at-most)))
+
+; Both ways where light may go two: two rays from each point, the one taking the first door open, seen in blue; the
+; other the last, in red and green (walk.bang, split?).
+(set both-ways (record (steps leaps) (folds (list walls facing (distance draw haze) warned)) (turns leaps-at-most) (split yes)))

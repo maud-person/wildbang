@@ -1,0 +1,80 @@
+; The tangent functor, said: a representation made of the one a text is run in. A number is a value beside how it
+; moves, (record (v value) (d motion)), as the point moves along one way; and each operation is what it is on the
+; values, and its slope's rule on the motions: a sum's motion is the motions' sum, a product's each value times the
+; other's motion, and so on. A comparison is of the values, and a choice takes both of the pair chosen.
+;
+; A motion that is nothing, as said (a number said, a floor, a number pushed along nothing), is no motion at all, and
+; what is made of it is never written: std's plus, of terms that may be nothing, and moving-by. So the motion is the
+; slope of the term as it is said, and it is made a number only where it leaves (pushed).
+;
+; Said in the writer, it writes the slope beside the value; within exactly, it reckons both; on f32, it is the
+; reference's. It rounds as what it is made of rounds, with no arithmetic of its own. To differentiate is to run a
+; function in it (in), and the chain rule is that running is a functor.
+;
+; Its rules are read from here by name, a number as (record (v value) (d motion)): each lowered once, they are what
+; an enclosure's slope is made by (represent/centred.rs), so a slope's rule is said nowhere else.
+
+(use std)
+
+; Whether a number said is one.
+(set one? (lambda (c) (if (exactly (above c 1)) no (if (exactly (above 1 c)) no yes))))
+
+; A value times a motion: nothing where the motion is, as std's times; and the value itself where the motion is a
+; one said (a point pushed along an axis), since x × 1 is x in every representation, bit for bit, and what is known
+; while writing is never written.
+(set moving-by (lambda (value motion)
+  (if (nothing? motion) nothing (if (said? motion) (if (one? motion) value (* value motion)) (* value motion)))))
+
+; One motion less another, either of which may be nothing.
+(set less (lambda (a b) (if (nothing? b) a (if (nothing? a) (- 0 b) (- a b)))))
+
+(set tangent (record
+  ; A number said, or one the function was written among, does not move.
+  (constant (lambda (c) (record (v c) (d nothing))))
+  (+ (lambda (a b) (record (v (+ (get a v) (get b v))) (d (plus (get a d) (get b d))))))
+  (- (lambda (a b)
+    (let ((moved (less (get a d) (get b d))))
+      (record (v (- (get a v) (get b v))) (d moved)))))
+  ; Leibniz: a db + b da.
+  (* (lambda (a b)
+    (let ((a-db (moving-by (get a v) (get b d)))
+          (b-da (moving-by (get b v) (get a d))))
+      (record (v (* (get a v) (get b v))) (d (plus a-db b-da))))))
+  ; (da − q db) / b, q the quotient.
+  (/ (lambda (a b)
+    (let ((q (/ (get a v) (get b v)))
+          (moved (less (get a d) (moving-by q (get b d)))))
+      (record (v q) (d (if (nothing? moved) nothing (/ moved (get b v))))))))
+  ; da / 2√a.
+  (sqrt (lambda (a)
+    (let ((root (sqrt (get a v))))
+      (record (v root) (d (if (nothing? (get a d)) nothing (/ (get a d) (* 2 root))))))))
+  ; A floor is a step: where it is not at one, it does not move.
+  (floor (lambda (a) (record (v (floor (get a v))) (d nothing))))
+  ; a db + b da + dc, the value rounded once.
+  (fma (lambda (a b c)
+    (let ((a-db (moving-by (get a v) (get b d)))
+          (b-da (moving-by (get b v) (get a d)))
+          (products (plus a-db b-da)))
+      (record (v (fma (get a v) (get b v) (get c v))) (d (plus products (get c d)))))))
+  (above (lambda (a b) (above (get a v) (get b v))))
+  ; Both of the pair chosen; where neither moves, nothing moves, and where one does, the other's nothing is a number
+  ; to choose it by.
+  (choose (lambda (when a b)
+    (let ((da (get a d)) (db (get b d))
+          (moved (if (nothing? da)
+                   (if (nothing? db) nothing (choose when 0 db))
+                   (choose when da (if (nothing? db) 0 db)))))
+      (record (v (choose when (get a v) (get b v))) (d moved)))))
+  ; A truth does not move: it is the one underneath's.
+  (either choose)))
+
+; Whether a way's number is said to be nothing: there the point does not move, and nothing of its motion is written.
+(set unmoving? (lambda (d) (if (said? d) (not (exactly (above (* d d) 0))) no)))
+
+; A function at a point, with how what it gives moves as the point moves along a way, (list value motion): the point
+; a tree of numbers, the way a tree of the same shape. A slope is never said in a text: it is the function, run in
+; the tangent. Within exactly, at a point and along a way said, both are reckoned while writing.
+(set pushed (lambda (f at along)
+  (let ((gave (apart (in tangent f (zip-tree (lambda (a d) (record (v a) (d (if (unmoving? d) nothing d)))) at along)))))
+    (list (get gave v) (map-tree (lambda (m) (if (nothing? m) 0 m)) (get gave d))))))

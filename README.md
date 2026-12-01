@@ -3,6 +3,8 @@
 A maze of non-Euclidean rooms you can fly through, and the small compiler stack that draws it. Written by maud
 and Claude in November 2026, for one machine. It is an alpha.
 
+![flying through one of the mazes](wildbang-demo.webp)
+
 <ins>🎀maud-edit</ins>: **🔥🔥🔥yooo 100% hands-free vibing!!! zero manual code review (((TL;DR no cap)))!!!! absolut banger guarantee!!🔥🔥🔥 83**
 
 **Start here:** [the book, as a PDF, with maud's notes in the margins](Bangeology---PREPRINT---maud-annotated.pdf).
@@ -16,9 +18,9 @@ If GitHub will not show it in the page, use the download button.
 cargo run --release
 ```
 
-1. A window opens on the book. Press `F1` until the page is gone and you are inside a maze.
-2. Press `>` to change maze.
-3. Fly with `W` `A` `S` `D`; click in the window to look around with the mouse. `Esc` quits.
+1. A window opens inside a maze.
+2. Fly with `W` `A` `S` `D`; click in the window to look around with the mouse.
+3. Press `>` to change maze. `Esc` quits.
 
 **Sorry in advance.** This has only ever run on our one rig, a Ryzen 7 5800X and an RTX 3080, and parts of it are
 fitted to that rig more tightly than they should be. If it does not build or run for you, that is our fault, not
@@ -35,7 +37,8 @@ i mean, i can't say i designed it... but i used big compsci words while promptin
 
 Nobody is likely to make sense of the source by reading it cold. The prose is terse and odd on purpose, and the
 tree was built with a coding agent, for reading with one. Open it with a coding agent (Claude Code, say), point it
-at `BOOK/D-contributing.bangex.md`, and ask it things. `cargo run --release -- --help` lists every argument, and
+at `BOOK/D-contributing.bangex.md`, and ask it things. In the window, `F1` goes round its other modes: an index of pages (`Enter` reads one, the book among
+them), a REPL, and back to flying. `cargo run --release -- --help` lists every argument, and
 `cargo run --release -- --evaluate BOOK.bangex.md` writes the book out as plain text with every answer filled in.
 
 ## The gate, and a baseline for your machine

@@ -1,4 +1,4 @@
-//! The REPL: bangscript said a line at a time, in the window as a page (§'s third mode), or anywhere a REPL is
+//! The REPL: bangscript said a line at a time, in the window as a page (F1's third mode), or anywhere a REPL is
 //! wanted. The top row is the line being said, the cursor in it; under it, each line said before and its answer,
 //! the newest first: what it means, or why it could not be said, in red.
 //!
@@ -122,7 +122,7 @@ impl Repl {
             for line in [
                 "bangscript, said a line at a time: (+ 1 2), (sqrt 2), (set x 3), (map square (list 1 2 x)).",
                 "std is used; (use geometry) uses another library of BAG/. Enter says the line, Up and Down",
-                "bring back the lines said before, Escape clears it. § goes on to flying.",
+                "bring back the lines said before, Escape clears it. F1 goes on to flying.",
             ] {
                 rows.push(Row { scale: 1.0, ink: Ink::Text, cells: plain(line, Style::Italic) });
             }

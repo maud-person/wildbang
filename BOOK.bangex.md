@@ -28,7 +28,7 @@ SICP says its own. Its bangscript runs as it is read, and the libraries it says 
 \emph{Alpha preprint, 1 December 2026. The history sections and the log are a first draft.}
 \end{abstract}
 
-Press \S{} to go from reading to the REPL, to flying, and back to the index.
+Press F1 to go from reading to the REPL, to flying, and back to the index.
 
 \tableofcontents
 

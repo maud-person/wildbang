@@ -23,13 +23,14 @@ only what is. The one file of notes is the book's own, \texttt{BOOK/history-note
 }
 
 \begin{verbatim}
-wildbang                              the window, reading this book
+wildbang                              the window, flying; F1 to the index, Enter reads a page
+wildbang --window --read BOOK.bangex.md   the window, reading this book
 wildbang < BAG/first.bang             a program, run and held
 wildbang --picture l.ppm < BAG/look.bang
 wildbang --maze list                  the gallery, and its weavings
 wildbang --maze 17 --weave 1 --device 3080 --picture w.ppm
 wildbang --maze 24 --moment 3/2 --picture b.ppm    a maze that says t, at a moment
-wildbang --window --maze 9            fly; § cycles index, read, REPL, fly
+wildbang --window --maze 9            fly; F1 cycles index, read, REPL, fly
 wildbang --read BOOK.bangex.md        a page said back as rows
 wildbang --evaluate BOOK.bangex.md    the book written out as text, every answer under its form
 wildbang --help                       every argument

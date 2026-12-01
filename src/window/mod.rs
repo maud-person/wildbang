@@ -28,7 +28,7 @@
 //! once) and partial (a pixel shows where its ray has got to). Esc quits.
 //! The title bar says where you are, how you walk, how fast, and how fast frames come.
 //!
-//! § cycles four modes (`reader`): the index, every markdown file under the working directory as a tree, j and k
+//! F1 cycles four modes (`reader`): the index, every markdown file under the working directory as a tree, j and k
 //! moving a bar over its files, PageUp and PageDown a window of them, Home and End the first and last, Enter reading
 //! the one picked; read, that file as a page over the walk (`overlay`), dimmed beneath, h j k l a tap a row or four
 //! cells with a little drift after and held carrying it, PageUp and PageDown a window, Home and End its top and
@@ -146,6 +146,8 @@ struct App {
     driven: f32,
     /// Cruise (C): the eye coasts on almost without end, and bounces off a wall; else control, as it was.
     cruise: bool,
+    /// Whether the working directory is marked.
+    marked: bool,
     /// Whether the window grinds (frameless: each pixel's walk taken a few turns further a frame) or draws every
     /// walk whole each frame.
     grinding: bool,
@@ -341,7 +343,7 @@ impl App {
         self.gfx.as_ref().map_or([1.0, 1.0], |gfx| [gfx.config.width as f32, gfx.config.height as f32])
     }
 
-    /// A key of the reader's: § in any mode, and the index's and the page's own. Whether it was one.
+    /// A key of the reader's: F1 in any mode, and the index's and the page's own. Whether it was one.
     fn page_key(&mut self, code: KeyCode, logical: &Key, repeat: bool) -> bool {
         let screen = self.screen();
         // C turns cruise on and off reading as it does flying: one cruise for both.
@@ -350,7 +352,8 @@ impl App {
             return true;
         }
         let Some(reader) = &mut self.reader else { return false };
-        if matches!(logical, Key::Character(c) if c.as_str() == "§") || code == KeyCode::Backquote {
+        if code == KeyCode::F1 || (self.marked && (matches!(logical, Key::Character(c) if c.as_str() == "§") || code == KeyCode::Backquote))
+        {
             if !repeat {
                 reader.cycle();
             }
@@ -550,7 +553,7 @@ impl App {
                     }
                 };
                 let cruising = if self.cruise { " · cruising" } else { "" };
-                gfx.window.set_title(&format!("wildbang · {said} · {zoom:.0}%{cruising} · § to cycle · {fps:.0} frames a second"));
+                gfx.window.set_title(&format!("wildbang · {said} · {zoom:.0}%{cruising} · F1 to cycle · {fps:.0} frames a second"));
                 return;
             }
             gfx.window.set_title(
@@ -757,6 +760,7 @@ pub fn run(maze: usize, weaving: usize, read: Option<&str>) -> Result<(), String
         velocity: [0.0; 3],
         driven: 0.0,
         cruise: false,
+        marked: std::path::Path::new(".maud").is_file(),
         grinding: false,
         rolling: 0.0,
         fast: false,

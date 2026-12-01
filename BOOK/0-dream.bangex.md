@@ -405,7 +405,7 @@ taught at school never to start a sentence without knowing the end of it.'' Told
 the door to look, and then agreed.}
 \[ \dot x = \frac{\partial H}{\partial p}, \qquad \dot p = -\frac{\partial H}{\partial x} \]
 
-The window has four modes, and \S{} goes from one to the next.
+The window has four modes, and F1 goes from one to the next.
 
 \begin{enumerate}
 \item The \textbf{index} of every markdown file here, as a tree: j and k pick one, Enter reads it.

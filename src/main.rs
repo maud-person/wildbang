@@ -60,7 +60,7 @@ const ARGS: &[Arg] = &[
     },
     Arg {
         name: "--window",
-        help: "open a window onto the gallery, from --maze, walked by --weave: W A S D and Space and Ctrl move, the mouse or the arrows look, < and > go through the mazes, Tab through the ways of walking, R puts the eye back, C cruises, G grinds (frameless: each pixel's walk taken a few turns further a frame; T doubles the turns, H holds a pixel's colour or not), Esc quits. § cycles four modes: the index of the markdown files here (j k pick, Enter reads), reading one (h j k l, PageUp/Down, Home/End, the wheel zooms, the right button drags and throws, C cruises: a glide dies slowly), the REPL (bangscript said a line at a time: Enter says it, Up and Down bring one back), and flying",
+        help: "open a window onto the gallery, from --maze, walked by --weave: W A S D and Space and Ctrl move, the mouse or the arrows look, < and > go through the mazes, Tab through the ways of walking, R puts the eye back, C cruises, G grinds (frameless: each pixel's walk taken a few turns further a frame; T doubles the turns, H holds a pixel's colour or not), Esc quits. F1 cycles four modes: the index of the markdown files here (j k pick, Enter reads), reading one (h j k l, PageUp/Down, Home/End, the wheel zooms, the right button drags and throws, C cruises: a glide dies slowly), the REPL (bangscript said a line at a time: Enter says it, Up and Down bring one back), and flying",
         value: Value::Flag,
         default: None,
     },
@@ -168,7 +168,7 @@ const ARGS: &[Arg] = &[
     },
     Arg {
         name: "--read",
-        help: "a markdown file under the working directory, set as a page in Latin Modern: its rows said back, with --picture the page drawn, with --window the window opens reading it (§ cycles the index, reading, the REPL, and flying)",
+        help: "a markdown file under the working directory, set as a page in Latin Modern: its rows said back, with --picture the page drawn, with --window the window opens reading it (F1 cycles the index, reading, the REPL, and flying)",
         value: Value::Text,
         default: None,
     },
@@ -317,7 +317,7 @@ const MODES: &[(&str, Mode)] = &[
 ];
 
 /// Do what the arguments ask: a mode, if one is given, or else run the program. Given nothing at all, with nothing
-/// piped in, open the window reading the greeting.
+/// piped in, open the window, flying.
 fn dispatch(given: &Given) -> Result<(), Mistake> {
     match MODES.iter().find(|(name, _)| given.flag(name) || given.value(name).is_some()) {
         Some((_, mode)) => mode(given),
@@ -326,12 +326,10 @@ fn dispatch(given: &Given) -> Result<(), Mistake> {
     }
 }
 
-/// The page read first when wildbang is run with nothing: the book, where it is here.
-const START: [&str; 1] = ["BOOK.bangex.md"];
-
-/// The window, reading the greeting where there is one here, and else flying.
+/// The window, flying. No page is read until one is asked for (F1, the index, Enter): the book's bangscript runs
+/// and its pictures are drawn as it is opened, which takes seconds a window should not open with.
 fn start(given: &Given) -> Result<(), Mistake> {
-    window(given, START.into_iter().find(|start| std::path::Path::new(start).is_file()))
+    window(given, None)
 }
 
 /// Every argument, its values and its defaults.

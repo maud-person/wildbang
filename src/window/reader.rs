@@ -1,4 +1,4 @@
-//! What the window reads, and which of its three modes it is in, cycled by §:
+//! What the window reads, and which of its three modes it is in, cycled by F1:
 //!
 //! - **index**: the markdown files under the working directory as a tree (`read::index`); j and k move a bar from
 //!   file to file (PageUp and PageDown a window of them, Home and End the first and last), Enter opens the one under
@@ -8,7 +8,7 @@
 //!   said before and its answer, the newest first;
 //! - **fly**: no page; the keys steer the eye through the maze, as they did before there was anything to read.
 //!
-//! § goes index, read, REPL, fly, and round; read is passed by while no file has been opened. In index and read the page
+//! F1 goes index, read, REPL, fly, and round; read is passed by while no file has been opened. In index and read the page
 //! lies over the walk, the wheel zooms it, the right button drags and throws it, and no key steers the eye.
 
 use std::path::Path;
@@ -104,7 +104,7 @@ impl Reader {
         self.changed += 1;
     }
 
-    /// § pressed: index, read (if a file is open), REPL, fly, and round.
+    /// F1 pressed: index, read (if a file is open), REPL, fly, and round.
     pub fn cycle(&mut self) {
         self.mode = match (self.mode, self.file.is_some()) {
             (Mode::Index, true) => Mode::Read,

@@ -8,7 +8,7 @@ and Claude in November 2026, for one machine. It is an alpha.
 **Start here:** [the book, as a PDF, with maud's notes in the margins](Bangeology---PREPRINT---maud-annotated.pdf).
 If GitHub will not show it in the page, use the download button.
 
-<ins>🎀maud-edit</ins>: *Uhhh thats a 'shrunk' version and a bit pixely, dl highres pdf here: [HiGHRESOLUTiON PDF](https://github.com/maud-person/wildbang/blob/17359e09af2ed030f20525bf4f232dd44d5d4048/Bangeology---PREPRINT---maud-annotated.pdf) .. only problem with this is stale keybind note..**
+<ins>🎀maud-edit</ins>: *Uhhh thats a 'shrunk' version and a bit pixely, dl highres pdf here: [HiGHRESOLUTiON PDF](https://github.com/maud-person/wildbang/blob/17359e09af2ed030f20525bf4f232dd44d5d4048/Bangeology---PREPRINT---maud-annotated.pdf) .. only problem with this is stale keybind note..** PS: u can tell where i stopped reading it because the annotations stop there.. zzzZZZZzzZZZzz i mean does the slop ever end???
 
 ## Quickstart
 
